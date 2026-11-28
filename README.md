@@ -42,25 +42,44 @@ caught 1/41 under the same dispersions.
 
 ![Monte Carlo](figs/monte_carlo.png)
 
-**With engine failures, on the Flight 15 profile (CFD aerodynamics): 39 of 41 caught**, 9 of
-the 11 cases that lost engines (faster final approach, Nov 28). That campaign samples landing-burn relight failures and
-in-flight shutdowns on top of all the dispersions above. The misses lose an engine late: one in the
-final approach in the maximum 12 m/s surface wind, one 26 s into the burn, in the final settle. See
+**With engine failures, on the Flight 15 profile (CFD aerodynamics): 41 of 41 caught**, all 11
+of the cases that lost engines (Nov 28, evening). That campaign samples landing-burn relight
+failures and in-flight shutdowns on top of all the dispersions above.
+
+The two cases missed earlier the same day each lost an engine late. In one, the engine quit in
+the final approach in the maximum 12 m/s surface wind; in the other, 26 s into the burn, during
+the final settle. Both came from a mismatch: the final hold judged the offset after subtracting
+the arms' travel, but the catch is scored on the raw offset. One hold therefore ended 1.2 m off
+("inside the arm travel") and touched down 1.34 m off; the other chased a 2.5 m offset through
+the last 7 m and touched down at 0.71 m/s sideways.
+
+The fix:
+
+- **Release.** A final hold now ends only when the booster is lined up within 0.7 m raw. A
+  0.5 m limit kept an 11 m/s-wind case hovering into a 0.8° tilt.
+- **Late engagement.** In the last 6 m above the hold height, a raw offset beyond 1.2 m also
+  starts a hold.
+- **Earlier engagement.** Higher up, the arm-travel rule still decides, so ordinary catches
+  don't hover.
+
+Worst values in this campaign: 0.76 m lateral, 0.46 m/s horizontal, 0.37° tilt. See
 [Engine failures on the landing burn](#engine-failures-on-the-landing-burn) and
 `figs/monte_carlo_flight15.png`.
 
 | criterion | limit | median | 95th pct | worst |
 |---|---|---|---|---|
-| lateral error | 1 m | 0.19 m | 0.43 m | 0.51 m |
-| horizontal speed | 0.5 m/s | 0.02 m/s | 0.18 m/s | 0.45 m/s |
-| vertical speed | 1 m/s | 0.48 m/s | 0.66 m/s | 0.77 m/s |
-| tilt | 0.5° | 0.18 ° | 0.24 ° | 0.25 ° |
-| body rate | 1°/s | 0.05 °/s | 0.11 °/s | 0.17 °/s |
-| vertical error | 1 m | 0.01 m | 0.02 m | 0.02 m |
-| fin roll | 10° | 0.00 ° | 0.00 ° | 0.00 ° |
+| lateral error | 1 m | 0.16 m | 0.31 m | 0.51 m |
+| horizontal speed | 0.5 m/s | 0.02 m/s | 0.21 m/s | 0.27 m/s |
+| vertical speed | 1 m/s | 0.69 m/s | 0.84 m/s | 0.92 m/s |
+| tilt | 0.5° | 0.19 ° | 0.23 ° | 0.24 ° |
+| body rate | 1°/s | 0.05 °/s | 0.10 °/s | 0.13 °/s |
+| vertical error | 1 m | 0.02 m | 0.02 m | 0.03 m |
+| fin roll | 10° | 0.00 ° | 0.01 ° | 0.01 ° |
 
-Propellant at catch: 47.6 t minimum, 61.6 t median (59.2 / 66.8 t before engine failures and
-the final hold were added). The final hold acted in 27 cases, for at most 3.7 s. The tightest
+(The default campaign, seed 42, with the final-hold release fix of Nov 28, evening.)
+
+Propellant at catch: 49.6 t minimum, 62.9 t median (59.2 / 66.8 t before engine failures and
+the final hold were added). The final hold acted in 30 cases, median 1.4 s, at most 5.6 s. The tightest
 margins are lateral error in the strongest jet-stream and surface winds. With the roll locked
 from the coast onward, fin roll and body rate at the catch stay small.
 

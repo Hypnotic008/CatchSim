@@ -213,8 +213,8 @@ class LandingConfig:
     # lasts up to `final_hold_max` s while more than `final_hold_reserve` of propellant is
     # left (a hover burns ~0.9 t/s). Losing one of the three engines late in the approach cuts
     # the attitude authority by a third and the lateral loop overshot by 3 m with no time left
-    # to come back. Not fixed by it: the same engine-out with a 12 m/s surface wind, where two
-    # engines cannot damp a 0.6 m/s lateral oscillation however long the hold (20 s tried).
+    # to come back. The same engine-out with a 12 m/s surface wind needs the late engagement and
+    # the raw release below (Flight 15 Monte Carlo: 39/41 before them, 41/41 with them).
     # 0 = off.
     final_hold_tol: float = 1.0           # m (no tower geometry: raw error)
     # The arms track the booster: position error inside their travel is absorbed (see
@@ -223,6 +223,14 @@ class LandingConfig:
     arm_travel_toward: float = 3.0        # m, toward / away from the tower
     arm_travel_across: float = 5.0        # m, across the arms
     arm_travel_margin: float = 1.0        # m
+    # ...but the catch is scored on the raw offset (1 m), so a hold, once engaged, ends only lined
+    # up within `final_hold_release_tol`; and close to the arms (`final_hold_late_band` above
+    # the hold height) a raw offset beyond `final_hold_late_tol` engages it too. Flight 15 engine
+    # failures: one released 1.2 m off once steady (inside the arm travel) and touched 1.34 m
+    # off; one chased a 2.5 m offset through the last 7 m and touched at 0.71 m/s sideways.
+    final_hold_release_tol: float = 0.7   # m, raw (0.5 hovered a 11 m/s-wind case into a 0.8 deg tilt)
+    final_hold_late_band: float = 6.0     # m
+    final_hold_late_tol: float = 1.2      # m, raw
     final_hold_vh: float = 0.35           # m/s
     final_hold_band: float = 20.0         # m
     final_hold_height: float = 4.0        # m
@@ -519,6 +527,7 @@ class LandingGuidance:
                 gap_f = h_left - c.final_hold_height
                 e_xy = r[:2] - tgt[:2]
                 e_now = float(np.linalg.norm(e_xy))
+                e_raw = e_now
                 if c.corridor_across is not None:     # error the arms cannot absorb
                     ax_c = np.asarray(c.corridor_across, float)
                     ax_c = ax_c / np.linalg.norm(ax_c)
@@ -537,12 +546,16 @@ class LandingGuidance:
                     self._final_holding = False
                 elif self._final_holding:     # release only lined up, stopped AND steady
                     self._final_holding = (e_now > tol_off
+                                           or (c.corridor_across is not None and e_raw > c.final_hold_release_tol)
                                            or vh_now > c.final_hold_vh
                                            or rate_now > c.final_hold_rate)
                 else:                         # engage only where the catch would fail: off by
                     self._final_holding = (e_now > tol_on                      # more than the
                                            or vh_now > 1.0                     # arms absorb,
-                                           or rate_now > np.radians(1.0))      # > 1 m/s, > 1 deg/s
+                                           or rate_now > np.radians(1.0)       # > 1 m/s, > 1 deg/s,
+                                           or (c.corridor_across is not None   # or still > 1.2 m
+                                               and gap_f < c.final_hold_late_band  # off just
+                                               and e_raw > c.final_hold_late_tol))  # above the arms
                 if os.environ.get("CATCHSIM_DEBUG_HOLD") and gap_f < c.final_hold_band:
                     print(f"t {t:7.2f} h_left {h_left:6.2f} e {e_now:5.2f} vh {vh_now:5.2f} "
                           f"rate {np.degrees(rate_now):5.2f} holding {self._final_holding}")
