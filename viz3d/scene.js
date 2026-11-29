@@ -1679,7 +1679,13 @@ const shipEngines = [];
   // barrel + nose as one lathe profile (local Y up), split into a steel half and a tiled half
   // open aft skirt (no floor): the engines sit inside it, under a thrust bulkhead 3.6 m up
   const prof = [new THREE.Vector2(R - 0.08, 0), new THREE.Vector2(R, 0), new THREE.Vector2(R, Lb)];
-  for (let k = 1; k <= 40; k++) { const sx = Ln * k / 40; prof.push(new THREE.Vector2(Math.max(ogive(sx), 0.02), Lb + sx)); }
+  // blunted tip: a 0.5 m sphere tangent to the ogive's arc (same as rocketcfd's StarshipParams)
+  const RT = 0.5, xsC = Math.sqrt((rho - RT) ** 2 - (rho - R) ** 2), xT = xsC * rho / (rho - RT);
+  for (let k = 1; k <= 40; k++) { const sx = xT * k / 40; prof.push(new THREE.Vector2(ogive(sx), Lb + sx)); }
+  for (let k = 1; k <= 12; k++) {                     // round the cap to the axis
+    const a0 = Math.atan2(ogive(xT), xT - xsC), a = a0 * (1 - k / 12);
+    prof.push(new THREE.Vector2(Math.max(RT * Math.sin(a), 0.001), Lb + xsC + RT * Math.cos(a)));
+  }
   const half = (phi0, mat) => {
     const m = new THREE.Mesh(new THREE.LatheGeometry(prof, 48, phi0, Math.PI), mat);
     m.rotation.z = -Math.PI / 2;                        // lathe +Y -> body +X
@@ -1697,10 +1703,11 @@ const shipEngines = [];
     plate.rotation.y = Math.PI / 2; plate.position.x = 3.6; ship.add(plate);
   }
   // flaps: trapezoids in the (x, r) plane, extruded through their thickness
-  const flap = (x0, x1, reach, taper, th, rootR) => {
+  // the root follows the hull (on the nose: the ogive at both ends of the root)
+  const flap = (x0, x1, reach, taper, th, rootR, r0 = rootR, r1 = rootR) => {
     const sh = new THREE.Shape();
     const tip1 = x0 + taper * (x1 - x0);
-    sh.moveTo(x0, rootR - 0.2); sh.lineTo(x1, rootR - 0.2); sh.lineTo(tip1, rootR + reach); sh.lineTo(x0, rootR + reach);
+    sh.moveTo(x0, r0 - 0.2); sh.lineTo(x1, r1 - 0.2); sh.lineTo(tip1, rootR + reach); sh.lineTo(x0, rootR + reach);
     sh.closePath();
     const g = new THREE.ExtrudeGeometry(sh, { depth: th, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 1 });
     g.translate(0, 0, -th / 2);
@@ -1711,7 +1718,7 @@ const shipEngines = [];
   const FWD_SHIFT = THREE.MathUtils.degToRad(12);
   for (const [x0, x1, reach, taper, th, rr, fwd] of [[2.5, 11.5, 3.6, 0.55, 0.35, R, false],
                                                      [Lb + 2.0, Lb + 8.5, 2.4, 0.45, 0.3, ogive(5.25), true]]) {
-    const g = flap(x0, x1, reach, taper, th, rr);
+    const g = fwd ? flap(x0, x1, reach, taper, th, rr, ogive(x0 - Lb), ogive(x1 - Lb)) : flap(x0, x1, reach, taper, th, rr);
     for (const side of [1, -1]) {
       const m = new THREE.Mesh(g, flapMat);
       if (fwd) m.rotation.x = side > 0 ? -FWD_SHIFT : Math.PI + FWD_SHIFT;
@@ -1731,10 +1738,18 @@ const shipEngines = [];
       const cover = new THREE.Mesh(new THREE.BoxGeometry(x1c - x0c, 0.55, 0.7), coverMat);
       cover.position.set(0.5 * (x0c + x1c), side * (R + 0.18), 0);
       ship.add(cover);
-      for (const [xa, xb, rr] of [[2.5, 11.5, R], [Lb + 2.0, Lb + 8.5, ogive(5.25)]]) {
-        const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, xb - xa, 16), coverMat);
-        hinge.rotation.z = Math.PI / 2;
-        hinge.position.set(0.5 * (xa + xb), side * (rr + 0.12), 0);
+      for (const [xa, xb, ra, rb, fwd] of [[2.5, 11.5, R, R, false],
+                                           [Lb + 2.0, Lb + 8.5, ogive(2.0), ogive(8.5), true]]) {
+        // a capsule along the root line, which on the nose leans in with the ogive
+        const p0 = new THREE.Vector3(xa, side * (ra + 0.12), 0), p1 = new THREE.Vector3(xb, side * (rb + 0.12), 0);
+        const len = p0.distanceTo(p1);
+        const hinge = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, len, 4, 16), coverMat);
+        hinge.position.copy(p0).add(p1).multiplyScalar(0.5);
+        hinge.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p1.clone().sub(p0).normalize());
+        if (fwd) {                                         // swung toward the lee with the flap
+          const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), side > 0 ? -FWD_SHIFT : FWD_SHIFT);
+          hinge.position.applyQuaternion(q); hinge.quaternion.premultiply(q);
+        }
         ship.add(hinge);
       }
     }
@@ -1910,6 +1925,15 @@ function drawPrologue(tp) {
     .add(new THREE.Vector3(0, 10, 0));
   camera.up.set(0, 1, 0); camera.lookAt(look);
   camera.fov = THREE.MathUtils.lerp(32, 36, k); camera.updateProjectionMatrix();
+  if (params.has('shipview')) {
+    // debug: look at the ship (body station bx above the hot stage) from az / el / distance
+    const [az, el, d, bx] = params.get('shipview').split(',').map(Number);
+    const tgt = new THREE.Vector3().copy(st.p).addScaledVector(axis0, TOP_X + bx);
+    const up_ = axis0.clone(), s1 = side.clone(), s2 = new THREE.Vector3().crossVectors(axis0, side);
+    camera.position.copy(tgt).addScaledVector(s1, d * Math.cos(el) * Math.cos(az))
+      .addScaledVector(s2, d * Math.cos(el) * Math.sin(az)).addScaledVector(up_, d * Math.sin(el));
+    camera.up.copy(axis0); camera.lookAt(tgt); camera.fov = 35; camera.updateProjectionMatrix();
+  }
   const camAlt = camera.position.y + (camera.position.x ** 2 + camera.position.z ** 2) / (2 * R_EARTH);
   skyUniforms.camAlt.value = camAlt; skyUniforms.camPos.value.copy(camera.position);
   earthUniforms.camAlt.value = camAlt; earthUniforms.camPos.value.copy(camera.position);
