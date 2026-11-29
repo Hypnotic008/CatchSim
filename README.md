@@ -227,7 +227,8 @@ in headless Chromium, frame by frame, then encodes the frames with ffmpeg:
   and vents between the truss tubes, then the ship pulls away on its plume
   and the booster's engines shut down. Starship is procedural: a stainless
   barrel, an ogive nose, a black heat shield on the belly, four flaps with
-  straight trailing edges and swept leading edges, and the six engines. The
+  straight trailing edges and swept leading edges, and the six engines inside
+  an open aft skirt under a thrust bulkhead (hidden from the side). The
   glow follows the protection plates' gas-temperature history from a
   rocketcfd hot-staging run: `python viz3d/tools/hotstage_export.py
   ../rocketcfd/results/hot_staging_v4` writes `viz3d/data/hotstage.json`.

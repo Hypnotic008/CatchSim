@@ -1652,7 +1652,8 @@ const shipEngines = [];
   // tangent ogive, sx measured from the nose's base: R at the base, 0 at the tip
   const ogive = (sx) => Math.sqrt(Math.max(rho * rho - sx * sx, 0)) + R - rho;
   // barrel + nose as one lathe profile (local Y up), split into a steel half and a tiled half
-  const prof = [new THREE.Vector2(0.01, 0), new THREE.Vector2(R, 0), new THREE.Vector2(R, Lb)];
+  // open aft skirt (no floor): the engines sit inside it, under a thrust bulkhead 3.6 m up
+  const prof = [new THREE.Vector2(R - 0.08, 0), new THREE.Vector2(R, 0), new THREE.Vector2(R, Lb)];
   for (let k = 1; k <= 40; k++) { const sx = Ln * k / 40; prof.push(new THREE.Vector2(Math.max(ogive(sx), 0.02), Lb + sx)); }
   const half = (phi0, mat) => {
     const m = new THREE.Mesh(new THREE.LatheGeometry(prof, 48, phi0, Math.PI), mat);
@@ -1662,6 +1663,14 @@ const shipEngines = [];
   };
   half(Math.PI / 2, steelMat);                           // lee side (-Z: toward the staging camera)
   half(-Math.PI / 2, tileMat);                           // belly, the heat shield (+Z)
+  {
+    const inner = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.06, R - 0.06, 3.6, 48, 1, true),
+                                 new THREE.MeshStandardMaterial({ color: 0x2a2b2e, metalness: 0.5, roughness: 0.6, side: THREE.BackSide }));
+    inner.rotation.z = -Math.PI / 2; inner.position.x = 1.8; ship.add(inner);
+    const plate = new THREE.Mesh(new THREE.CircleGeometry(R - 0.06, 48),
+                                 new THREE.MeshStandardMaterial({ color: 0x1d1e20, metalness: 0.5, roughness: 0.65, side: THREE.DoubleSide }));
+    plate.rotation.y = Math.PI / 2; plate.position.x = 3.6; ship.add(plate);
+  }
   // flaps: trapezoids in the (x, r) plane, extruded through their thickness
   const flap = (x0, x1, reach, taper, th, rootR) => {
     const sh = new THREE.Shape();
@@ -1693,17 +1702,22 @@ const shipEngines = [];
   const eng = (r, azDeg, rExit, len, vac) => {
     const g = new THREE.Group();
     const a = THREE.MathUtils.degToRad(azDeg);
-    g.position.set(0.6, r * Math.cos(a), r * Math.sin(a));
+    g.position.set(len + 0.25, r * Math.cos(a), r * Math.sin(a));      // bell exits 0.25 m inside the skirt
     const b = new THREE.Mesh(bell(rExit, len), bellMat.clone());
     b.rotation.z = -Math.PI / 2; g.add(b);
     const pl = new THREE.Mesh(plumeGeo, plumeMaterial());
     pl.rotation.z = -Math.PI / 2; pl.position.x = -len + 0.1; pl.frustumCulled = false; pl.visible = false;
     pl.scale.set(1, rExit / 0.65, rExit / 0.65);
+    const hLen = Math.max(3.6 - (len + 0.25), 0.05);
+    if (hLen > 0.1) {
+      const head = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.38, hLen, 14), bellMat);
+      head.rotation.z = -Math.PI / 2; head.position.x = hLen / 2; g.add(head);
+    }
     g.add(pl); ship.add(g);
     shipEngines.push({ plume: pl, bell: b, u: plumeUniformsList[plumeUniformsList.length - 1], vac });
   };
-  for (const az of [0, 120, 240]) eng(1.3, az, 0.65, 2.0, false);
-  for (const az of [60, 180, 300]) eng(3.4, az, 1.15, 3.2, true);
+  for (const az of [0, 120, 240]) eng(1.3, az, 0.65, 2.4, false);
+  for (const az of [60, 180, 300]) eng(3.2, az, 1.15, 3.2, true);
 }
 
 // hot-stage glow: light and a venting fan at the hot stage, following the plates'
