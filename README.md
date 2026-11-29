@@ -12,7 +12,7 @@ time-warped animation.
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python -m pytest tests -q                  # 75 tests
+python -m pytest tests -q                  # 97 tests
 python run_mission.py --figures            # nominal flight + 2 figures (~40 s)
 (cd viz3d && npm install)                  # once: three.js + playwright-core
 python run_mission.py --animate3d          # figs/catch3d.mp4, 3-D (~45 min on 3 cores, software GL)
