@@ -1622,7 +1622,7 @@ function updateAeroEffects(st, videoT) {
     shockUni.intensity.value = sI;
   }
   // vapor cone: near Mach 1, low (moist) air only
-  const vI = Math.exp(-(((mach - 1.0) / 0.07) ** 2)) * (1 - THREE.MathUtils.smoothstep(st.p.y, 3500, 9000))
+  const vI = Math.exp(-(((mach - 1.0) / 0.1) ** 2)) * (1 - THREE.MathUtils.smoothstep(st.p.y, 3500, 9000))
            * THREE.MathUtils.smoothstep(q, 5000, 20000);
   vaporMesh.visible = vI > 0.01;
   if (vaporMesh.visible) {
