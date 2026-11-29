@@ -3,6 +3,9 @@
 //   node viz3d/render.mjs --out figs/catch3d.mp4 [--workers 3] [--ffmpeg PATH]
 //   node viz3d/render.mjs --stills 0,600,1500 --outdir /tmp/stills
 //
+// Interrupted? Run the same command again: finished 300-frame blocks (in <out>.blocks/) are
+// kept and only the missing ones are rendered. --keep keeps the blocks after joining.
+//
 // Each worker is its own browser rendering a contiguous chunk of frames to
 // its own MP4 segment; the segments are then concatenated losslessly.
 // Frames are stepped explicitly (window.renderFrame(k)), so output is
@@ -49,10 +52,11 @@ async function openPage(port) {
   return { browser, page };
 }
 
-async function renderChunk(port, k0, k1, outFile, tag) {
-  const { browser, page } = await openPage(port);
+async function renderChunk(page, k0, k1, outFile, tag) {
+  // written to a .part file and renamed when complete, so a block on disk is always whole
+  const part = outFile + '.part.mp4';
   const ff = spawn(FFMPEG, ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '30', '-c:v', 'mjpeg',
-    '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-r', '30', outFile],
+    '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-r', '30', part],
     { stdio: ['pipe', 'inherit', 'inherit'] });
   const t0 = Date.now();
   for (let k = k0; k < k1; k++) {
@@ -65,7 +69,15 @@ async function renderChunk(port, k0, k1, outFile, tag) {
     }
   }
   ff.stdin.end();
-  await new Promise((r) => ff.on('close', r));
+  const code = await new Promise((r) => ff.on('close', r));
+  if (code !== 0) throw new Error(`ffmpeg failed on frames ${k0}..${k1}`);
+  fs.renameSync(part, outFile);
+}
+
+// One browser per worker, pulling blocks off a shared queue until it is empty.
+async function worker(port, queue, tag) {
+  const { browser, page } = await openPage(port);
+  for (let b = queue.shift(); b; b = queue.shift()) await renderChunk(page, b.k0, b.k1, b.file, tag);
   await browser.close();
 }
 
@@ -90,23 +102,29 @@ if (args.stills) {
   const n = await probe.page.evaluate(() => window.FRAME_COUNT);
   await probe.browser.close();
   const last = Math.min(n, parseInt(args.to || n, 10)), first = parseInt(args.from || '0', 10);
-  const per = Math.ceil((last - first) / WORKERS);
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'catch3d-'));
-  const segs = [];
-  const jobs = [];
-  for (let w = 0; w < WORKERS; w++) {
-    const k0 = first + w * per, k1 = Math.min(last, k0 + per);
-    if (k0 >= k1) continue;
-    const f = path.join(tmp, `seg${w}.mp4`);
-    segs.push(f);
-    jobs.push(renderChunk(port, k0, k1, f, `w${w}`));
+  // Blocks of BLOCK frames, aligned to absolute frame numbers, kept next to the output until the
+  // film is joined: rerunning the same command after an interruption renders only what is missing.
+  const BLOCK = parseInt(args.block || '300', 10);
+  const tmp = path.resolve(args.blocks || out + '.blocks');
+  fs.mkdirSync(tmp, { recursive: true });
+  const segs = [], queue = [];
+  for (let k0 = first; k0 < last; k0 = (Math.floor(k0 / BLOCK) + 1) * BLOCK) {
+    const k1 = Math.min(last, (Math.floor(k0 / BLOCK) + 1) * BLOCK);
+    const file = path.join(tmp, `f${String(k0).padStart(6, '0')}-${String(k1).padStart(6, '0')}.mp4`);
+    segs.push(file);
+    if (!fs.existsSync(file)) queue.push({ k0, k1, file });
   }
-  console.log(`rendering frames ${first}..${last} with ${jobs.length} workers`);
+  const nw = Math.min(WORKERS, queue.length);
+  console.log(`frames ${first}..${last}: ${segs.length} blocks, ${segs.length - queue.length} done already, ` +
+              `rendering ${queue.length} with ${nw} workers (blocks in ${tmp})`);
+  const jobs = [];
+  for (let w = 0; w < nw; w++) jobs.push(worker(port, queue, `w${w}`));
   await Promise.all(jobs);
   const list = path.join(tmp, 'list.txt');
   fs.writeFileSync(list, segs.map((s) => `file '${s}'`).join('\n'));
   execFileSync(FFMPEG, ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy',
                         '-movflags', '+faststart', out]);
+  if (!args.keep) fs.rmSync(tmp, { recursive: true, force: true });
   console.log(out);
 }
 srv.close();
