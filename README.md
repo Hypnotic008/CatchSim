@@ -258,9 +258,17 @@ in headless Chromium, frame by frame, then encodes the frames with ffmpeg:
 
   The shots are listed in `quatsim/export3d.py` (`REPLAYS`), and the HUD
   labels each one.
-- **HUD:** speed, altitude, engine diagram with a throttle gauge, an
-  attitude sphere, and a mission timeline spaced by video time with a
-  time-warp indicator.
+- **HUD:**
+  - Frosted telemetry cards: Super Heavy's speed, altitude, Mach, dynamic
+    pressure (Q) and vertical speed; distance to the tower, propellant,
+    throttle and tilt.
+  - A Starship card during staging.
+  - A phase label with a progress bar.
+  - An engine diagram with a throttle gauge, and an attitude sphere.
+  - A mission timeline spaced by video time, its labels laid out in up to
+    three rows so they never overlap.
+  - Event callouts: hot staging, stage separation, the burns, apogee, max-Q
+    and subsonic (both computed from the trajectory), and the catch.
 
 Playback (`export3d.playback_schedule`): flip and boostback 1×, coast 12×,
 the last 8 km before the landing burn 3×, landing burn and catch 1×, with

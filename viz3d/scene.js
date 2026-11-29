@@ -1015,11 +1015,20 @@ const engDots = [];
   M.events = M.events.filter((e) => e.name !== 'STAGE SEP');
   M.events.forEach((e) => { if (e.name === 'BOOSTBACK STARTUP') e.name = 'BOOSTBACK'; });
   // engine-count changes are dots only; the major events carry labels
-  let row = 0;
+  // labels in up to three rows, each label in the first row where it clears the last one
+  const rowEnd = [-1, -1, -1];
   M.events.forEach((e) => {
     const minor = e.name.includes('→');
     const d = document.createElement('div');
-    d.className = 'ev' + (!minor && (row++ % 2) ? ' alt' : '');
+    let cls = '';
+    if (!minor) {
+      const x = 100 * videoFrac(e.t), w = 1.1 * e.name.length + 2;      // label width ~ % of the bar
+      let r = rowEnd.findIndex((end) => x - w / 2 > end);
+      if (r < 0) r = rowEnd.indexOf(Math.min(...rowEnd));
+      rowEnd[r] = x + w / 2;
+      cls = ['', ' alt', ' r2'][r];
+    }
+    d.className = 'ev' + cls;
     d.style.left = (100 * videoFrac(e.t)) + '%';
     d.innerHTML = `<div class="dot"></div>${minor ? '' : `<div class="lab">${e.name}</div>`}`;
     tl.appendChild(d); e.el = d;
@@ -1074,6 +1083,43 @@ function updateFins(fins) {
   });
 }
 
+// event callouts: a banner for each major moment, shown for ~3 s of video
+const CALLOUTS = (() => {
+  const out = [];
+  const nice = { 'BOOSTBACK': ['BOOSTBACK BURN', 'turning back toward the tower'],
+                 'BOOSTBACK SHUTDOWN': ['BOOSTBACK SHUTDOWN', 'coasting back'],
+                 'APOGEE': ['APOGEE', 'top of the arc'],
+                 'LANDING BURN': ['LANDING BURN', 'thirteen engines'], 'CATCH': ['CATCH', 'the chopsticks have it'] };
+  M.events.forEach((e) => { if (nice[e.name]) out.push({ t: e.t, txt: nice[e.name][0], sub: nice[e.name][1] }); });
+  // max dynamic pressure on the way down, and the drop through Mach 1
+  let qmax = 0, tq = 0, tSub = null, prevM = 0;
+  for (let i = 0; i < N; i++) {
+    const h = M.p[3 * i + 1], v = Math.hypot(M.v[3 * i], M.v[3 * i + 1], M.v[3 * i + 2]);
+    const atm = atmos(h), q = 0.5 * atm.rho * v * v, m = v / atm.a;
+    if (q > qmax) { qmax = q; tq = M.t[i]; }
+    if (i > 0 && prevM >= 1 && m < 1 && tSub === null && M.t[i] > 30) tSub = M.t[i];
+    prevM = m;
+  }
+  if (qmax > 1000) out.push({ t: tq, txt: 'MAX-Q', sub: `${(qmax / 1000).toFixed(0)} kPa on the way down` });
+  if (tSub !== null) out.push({ t: tSub, txt: 'SUBSONIC', sub: 'through Mach 1' });
+  // video frame of each
+  const ft = M.frames.t;
+  out.forEach((c) => { let k = 0; while (k < ft.length - 1 && ft[k] < c.t) k++; c.k = k; });
+  return out.sort((a, b) => a.k - b.k);
+})();
+let CUR_FRAME = 0;
+function showCallout(txt, sub, age) {
+  const a = age < 0 ? 0 : age < 0.35 ? age / 0.35 : age < 2.6 ? 1 : Math.max(0, 1 - (age - 2.6) / 0.5);
+  $('callout').style.opacity = a.toFixed(3);
+  if (a > 0) { $('cotxt').textContent = txt; $('cosub').textContent = sub; }
+}
+function callout(_t) {
+  const fps = M.frames.fps || 30;
+  let best = null;
+  for (const c of CALLOUTS) { const age = (CUR_FRAME - c.k) / fps; if (age >= 0 && age < 3.1) best = { c, age }; }
+  if (best) showCallout(best.c.txt, best.c.sub, best.age); else $('callout').style.opacity = 0;
+}
+
 function updateHud(st, rate, holdFrac, shot = 0) {
   updateFins(st.fins);
   const spd = st.v.length() * 3.6, alt = st.p.y / 1000;
@@ -1082,6 +1128,22 @@ function updateHud(st, rate, holdFrac, shot = 0) {
   const dx = st.p.x - TARGET.x, dz = st.p.z - TARGET.z, d = Math.hypot(dx, dz);
   $('dist').innerHTML = d >= 2000 ? `${fmt(d / 1000, 1)}<span class="u">KM</span>` : `${fmt(d, d < 20 ? 1 : 0)}<span class="u">M</span>`;
   $('prop').innerHTML = `${fmt(st.prop, 1)}<span class="u">T</span>`;
+  {
+    const atm = atmos(st.p.y), V = st.v.length();
+    $('mach').textContent = (V / atm.a).toFixed(2);
+    const qk = 0.5 * atm.rho * V * V / 1000;
+    $('qbar').innerHTML = `${qk < 10 ? qk.toFixed(1) : fmt(qk)}<span class="u">KPA</span>`;
+    $('vz').innerHTML = `${fmt(st.v.y)}<span class="u">M/S</span>`;
+    $('thr').innerHTML = `${fmt(100 * Math.max(0, st.throttle) * (st.n > 0 ? 1 : 0))}<span class="u">%</span>`;
+    $('tiltv').innerHTML = `${(st.tilt || 0).toFixed(1)}<span class="u">°</span>`;
+    // progress through the current phase
+    const ph = st.phase;
+    let a = st.i, b = st.i;
+    while (a > 0 && M.phase[a - 1] === ph) a--;
+    while (b < N - 1 && M.phase[b + 1] === ph) b++;
+    $('phasefill').style.width = (100 * Math.min(1, Math.max(0, (st.t - M.t[a]) / Math.max(M.t[b] - M.t[a], 1e-6)))) + '%';
+  }
+  callout(st.t);
   $('clk').textContent = clock(st.t);
   $('phase').textContent = holdFrac > 0 ? (M.report && M.report.caught ? 'CAUGHT' : 'MISSED') : PHASE_NAMES[st.phase];
   const lit = new Set(M.engines.lit[String(st.n)] || [...Array(st.n).keys()]);
@@ -1584,10 +1646,11 @@ ship.visible = false;
 scene.add(ship);
 const shipEngines = [];
 {
-  const tileMat = new THREE.MeshStandardMaterial({ color: 0x141416, metalness: 0.1, roughness: 0.85 });
+  const tileMat = new THREE.MeshStandardMaterial({ color: 0x232327, metalness: 0.15, roughness: 0.8 });
   const R = SHIP.R, Lb = SHIP.barrel, Ln = SHIP.nose;
   const rho = (R * R + Ln * Ln) / (2 * R);
-  const ogive = (sx) => Math.sqrt(Math.max(rho * rho - (Ln - sx) ** 2, 0)) + R - rho;
+  // tangent ogive, sx measured from the nose's base: R at the base, 0 at the tip
+  const ogive = (sx) => Math.sqrt(Math.max(rho * rho - sx * sx, 0)) + R - rho;
   // barrel + nose as one lathe profile (local Y up), split into a steel half and a tiled half
   const prof = [new THREE.Vector2(0.01, 0), new THREE.Vector2(R, 0), new THREE.Vector2(R, Lb)];
   for (let k = 1; k <= 40; k++) { const sx = Ln * k / 40; prof.push(new THREE.Vector2(Math.max(ogive(sx), 0.02), Lb + sx)); }
@@ -1597,8 +1660,8 @@ const shipEngines = [];
     m.castShadow = true;
     ship.add(m);
   };
-  half(Math.PI, steelMat);                               // lee side
-  half(0, tileMat);                                      // belly (heat shield)
+  half(Math.PI / 2, steelMat);                           // lee side (-Z: toward the staging camera)
+  half(-Math.PI / 2, tileMat);                           // belly, the heat shield (+Z)
   // flaps: trapezoids in the (x, r) plane, extruded through their thickness
   const flap = (x0, x1, reach, taper, th, rootR) => {
     const sh = new THREE.Shape();
@@ -1615,8 +1678,8 @@ const shipEngines = [];
     for (const side of [1, -1]) {
       const m = new THREE.Mesh(g, flapMat);
       // shape (x, r) with r along +Y
-      // the shape's r axis (+Y) onto +/-Z: the flaps sit where the heat shield (+Y half) meets the steel
-      m.rotation.x = side > 0 ? Math.PI / 2 : -Math.PI / 2;
+      // the shape's r axis is +Y; the flaps sit at +/-Y, where the heat shield (+Z half) meets the steel
+      if (side < 0) m.rotation.x = Math.PI;
       m.castShadow = true;
       ship.add(m);
     }
@@ -1720,6 +1783,15 @@ function placeShip(tp, worldT) {
     e.bell.material.emissive.setRGB(on ? 0.9 : 0, on ? 0.35 : 0, on ? 0.12 : 0);
     e.bell.material.emissiveIntensity = on ? 0.6 : 0;
   });
+  // ship telemetry: the booster's velocity plus the separation acceleration along the axis
+  {
+    const rel = tp < PRO_SEP ? 0 : PRO_ACC * (tp - PRO_SEP);
+    const sv = st0.v.clone().addScaledVector(axis0, rel);
+    $('sspd').innerHTML = `${fmt(sv.length() * 3.6)}<span class="u">KM/H</span>`;
+    $('salt').innerHTML = `${fmt(ship.position.y / 1000, 1)}<span class="u">KM</span>`;
+    const fade = tp < PRO_S ? 1 : Math.max(0, 1 - (tp - PRO_S - 10) / 2);
+    $('shipcard').style.opacity = fade.toFixed(3);
+  }
   // the hot stage while the plumes still hit it (they leave it as the gap opens)
   const heat = slOn ? hotstageHeat((tp - PRO_IGN) * 1000 * 0.04 + 40 * Math.min(1, (tp - PRO_IGN) / 1.2)) : 0;
   const near = 1 - THREE.MathUtils.smoothstep(gap, 3, 40);
@@ -1793,9 +1865,18 @@ const HOLD_START = runStart((a, b) => F.rate[a] === 0 && F.rate[b] === 0);
 const SHOT_START = runStart((a, b) => SHOT[a] === SHOT[b]);
 window.renderFrame = (k) => {
   if (PROLOGUE) {
-    if (k < PRO_FRAMES) { drawPrologue(Math.max(0, k) / F.fps); return true; }
+    if (k < PRO_FRAMES) {
+      const tp = Math.max(0, k) / F.fps;
+      CUR_FRAME = -1e9;
+      drawPrologue(tp);
+      if (tp >= PRO_IGN && tp < PRO_SEP) showCallout('HOT STAGING', "Starship's Raptors light on the hot stage", tp - PRO_IGN);
+      else if (tp >= PRO_SEP) showCallout('STAGE SEPARATION', 'Starship away', tp - PRO_SEP);
+      else $('callout').style.opacity = 0;
+      return true;
+    }
     k -= PRO_FRAMES;
   }
+  CUR_FRAME = k;
   k = Math.max(0, Math.min(F.t.length - 1, k));
   const holdT = F.rate[k] === 0 ? (k - HOLD_START[k]) / F.fps : 0;
   const shot = SHOT[k] || 0;
