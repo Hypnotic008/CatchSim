@@ -1646,7 +1646,32 @@ ship.visible = false;
 scene.add(ship);
 const shipEngines = [];
 {
-  const tileMat = new THREE.MeshStandardMaterial({ color: 0x232327, metalness: 0.15, roughness: 0.8 });
+  // heat-shield tiles: hexagons (~0.3 m) with dark gaps and a few lighter replaced tiles
+  const tileTex = (() => {
+    const w = 1024, h = 1024, c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    g.fillStyle = '#0d0d0f'; g.fillRect(0, 0, w, h);
+    const r = 14, dx = r * Math.sqrt(3), dy = r * 1.5;
+    for (let row = -1; row * dy < h + r; row++) {
+      for (let col = -1; col * dx < w + dx; col++) {
+        const cx = col * dx + (row % 2 ? dx / 2 : 0), cy = row * dy;
+        const v = 30 + Math.floor(Math.random() * 10) + (Math.random() < 0.012 ? 70 : 0);
+        g.fillStyle = `rgb(${v},${v},${v + 3})`;
+        g.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = Math.PI / 6 + k * Math.PI / 3;
+          g.lineTo(cx + (r - 1.6) * Math.cos(a), cy + (r - 1.6) * Math.sin(a));
+        }
+        g.closePath(); g.fill();
+      }
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(4, 12); t.anisotropy = 8;
+    return t;
+  })();
+  const tileMat = new THREE.MeshStandardMaterial({ map: tileTex, color: 0xffffff, metalness: 0.1, roughness: 0.82 });
   const R = SHIP.R, Lb = SHIP.barrel, Ln = SHIP.nose;
   const rho = (R * R + Ln * Ln) / (2 * R);
   // tangent ogive, sx measured from the nose's base: R at the base, 0 at the tip
@@ -1691,6 +1716,23 @@ const shipEngines = [];
       if (side < 0) m.rotation.x = Math.PI;
       m.castShadow = true;
       ship.add(m);
+    }
+  }
+  // side aerocovers (the raised fairings carrying the flap wiring) along the tile edge between the
+  // aft and forward flaps, and a round hinge fairing along each flap root
+  {
+    const coverMat = new THREE.MeshStandardMaterial({ color: 0x2b2b2f, metalness: 0.2, roughness: 0.75 });
+    const x0c = 11.0, x1c = Lb + 2.2;
+    for (const side of [1, -1]) {
+      const cover = new THREE.Mesh(new THREE.BoxGeometry(x1c - x0c, 0.55, 0.7), coverMat);
+      cover.position.set(0.5 * (x0c + x1c), side * (R + 0.18), 0);
+      ship.add(cover);
+      for (const [xa, xb, rr] of [[2.5, 11.5, R], [Lb + 2.0, Lb + 8.5, ogive(5.25)]]) {
+        const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, xb - xa, 16), coverMat);
+        hinge.rotation.z = Math.PI / 2;
+        hinge.position.set(0.5 * (xa + xb), side * (rr + 0.12), 0);
+        ship.add(hinge);
+      }
     }
   }
   // engines: 3 sea-level Raptors (exit 1.3 m) round the axis, 3 RVacs (2.3 m) outside
