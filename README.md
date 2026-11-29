@@ -232,7 +232,9 @@ in headless Chromium, frame by frame, then encodes the frames with ffmpeg:
   glow follows the protection plates' gas-temperature history from a
   rocketcfd hot-staging run: `python viz3d/tools/hotstage_export.py
   ../rocketcfd/results/hot_staging_v4` writes `viz3d/data/hotstage.json`.
-  Without that file it uses a start-up curve of the same shape. `?noprologue`
+  Without that file it uses a start-up curve of the same shape. Add
+  `--separation ../rocketcfd/results/separation` (a separation ladder) and the ship pulls away along
+  the gap against time that the CFD forces give. `?noprologue`
   leaves the prologue out.
 - **Shock and vapor cones:** the Mach number and dynamic pressure come from
   the trajectory and a US 1976 atmosphere.

@@ -1825,7 +1825,22 @@ const PRO_S = 8.0, PRO_FRAMES = Math.round(PRO_S * (M.frames.fps || 30));
 const PRO_IGN = 1.6, PRO_VAC = 2.6, PRO_SEP = 3.6, PRO_ACC = 22.0;
 const st0 = stateAt(M.t[0]);
 const axis0 = new THREE.Vector3(1, 0, 0).applyQuaternion(st0.q);
-function shipGap(tp) { return tp < PRO_SEP ? 0.0 : 0.5 * PRO_ACC * (tp - PRO_SEP) ** 2; }   // tp: prologue time
+// tp: prologue time. With a rocketcfd separation ladder exported (HS.sep_t / sep_gap) the ship
+// follows the gap the CFD forces give; beyond its end, or without it, a constant acceleration
+function shipGap(tp) {
+  if (tp < PRO_SEP) return 0.0;
+  const ts = tp - PRO_SEP;
+  if (HS && HS.sep_t && HS.sep_t.length > 1) {
+    const T = HS.sep_t, G = HS.sep_gap, n = T.length;
+    if (ts <= T[n - 1]) {
+      let k = 0; while (k < n - 2 && T[k + 1] < ts) k++;
+      return G[k] + (G[k + 1] - G[k]) * (ts - T[k]) / Math.max(T[k + 1] - T[k], 1e-9);
+    }
+    const v = (G[n - 1] - G[n - 2]) / Math.max(T[n - 1] - T[n - 2], 1e-9);
+    return G[n - 1] + v * (ts - T[n - 1]) + 0.5 * PRO_ACC * (ts - T[n - 1]) ** 2;
+  }
+  return 0.5 * PRO_ACC * ts ** 2;
+}
 function placeShip(tp, worldT) {
   // worldT: time relative to the mission's t = 0 (negative in the prologue)
   const gap = shipGap(tp);
@@ -1845,7 +1860,7 @@ function placeShip(tp, worldT) {
   });
   // ship telemetry: the booster's velocity plus the separation acceleration along the axis
   {
-    const rel = tp < PRO_SEP ? 0 : PRO_ACC * (tp - PRO_SEP);
+    const rel = (shipGap(tp + 0.02) - shipGap(Math.max(tp - 0.02, 0))) / 0.04;   // the gap's rate
     const sv = st0.v.clone().addScaledVector(axis0, rel);
     $('sspd').innerHTML = `${fmt(sv.length() * 3.6)}<span class="u">KM/H</span>`;
     $('salt').innerHTML = `${fmt(ship.position.y / 1000, 1)}<span class="u">KM</span>`;
