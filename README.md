@@ -16,6 +16,7 @@ python -m pytest tests -q                  # 75 tests
 python run_mission.py --figures            # nominal flight + 2 figures (~40 s)
 (cd viz3d && npm install)                  # once: three.js + playwright-core
 python run_mission.py --animate3d          # figs/catch3d.mp4, 3-D (~45 min on 3 cores, software GL)
+node viz3d/render.mjs --out figs/catch3d.mp4 --workers 4   # the same; rerun after an interruption to resume
 python run_mission.py --montecarlo 100     # dispersed campaign (~25 min on 3-4 cores)
 ```
 
