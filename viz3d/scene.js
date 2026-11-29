@@ -1707,13 +1707,17 @@ const shipEngines = [];
     return g;
   };
   const flapMat = tileMat;
-  for (const [x0, x1, reach, taper, th, rr] of [[2.5, 11.5, 3.6, 0.55, 0.35, R], [Lb + 2.0, Lb + 8.5, 2.4, 0.45, 0.3, ogive(5.25)]]) {
+  // the forward flaps sit ~12 deg toward the lee (steel, -Z) side of the aft pair (V2 / V3 photos)
+  const FWD_SHIFT = THREE.MathUtils.degToRad(12);
+  for (const [x0, x1, reach, taper, th, rr, fwd] of [[2.5, 11.5, 3.6, 0.55, 0.35, R, false],
+                                                     [Lb + 2.0, Lb + 8.5, 2.4, 0.45, 0.3, ogive(5.25), true]]) {
     const g = flap(x0, x1, reach, taper, th, rr);
     for (const side of [1, -1]) {
       const m = new THREE.Mesh(g, flapMat);
+      if (fwd) m.rotation.x = side > 0 ? -FWD_SHIFT : Math.PI + FWD_SHIFT;
       // shape (x, r) with r along +Y
       // the shape's r axis is +Y; the flaps sit at +/-Y, where the heat shield (+Z half) meets the steel
-      if (side < 0) m.rotation.x = Math.PI;
+      if (side < 0 && !fwd) m.rotation.x = Math.PI;
       m.castShadow = true;
       ship.add(m);
     }
