@@ -1384,6 +1384,9 @@ function drawAt(simT, rate, videoT, holdT, shot = 0, shotT = 0) {
     e.bell.material.emissiveIntensity = lit ? 0.6 : 0;
   });
   engineLight.intensity = on ? 900 * st.throttle * Math.sqrt(st.n) : 0;
+  // the ship flying on after hot staging, and the shock / vapor cones
+  placeShip(PRO_S + (simT - M.t[0]), simT - M.t[0]);
+  updateAeroEffects(st, videoT);
 
   // chopsticks close over the last seconds of the approach
   // chopsticks close continuously through the landing burn: from ignition
@@ -1428,11 +1431,357 @@ function drawAt(simT, rate, videoT, holdT, shot = 0, shotT = 0) {
   updateHud(st, rate, holdT > 0 ? Math.min(1, holdT / 3) : 0, shot);
 }
 
+
+// ---------------------------------------------------------------------------
+// atmosphere (US 1976, approximate) for the Mach number and dynamic pressure
+// the shock and vapor-cone effects follow
+
+function atmos(h) {
+  h = Math.max(0, h);
+  let T;
+  if (h < 11000) T = 288.15 - 0.0065 * h;
+  else if (h < 20000) T = 216.65;
+  else if (h < 32000) T = 216.65 + 0.001 * (h - 20000);
+  else if (h < 47000) T = 228.65 + 0.0028 * (h - 32000);
+  else if (h < 51000) T = 270.65;
+  else if (h < 71000) T = 270.65 - 0.0028 * (h - 51000);
+  else T = Math.max(186.9, 214.65 - 0.002 * (h - 71000));
+  const rho = 1.225 * Math.exp(-h / 8400 - (h > 11000 ? (h - 11000) / 1.6e5 : 0));
+  return { T, rho, a: Math.sqrt(1.4 * 287.05 * T) };
+}
+
+// ---------------------------------------------------------------------------
+// shock cone: the bow shock off the leading end, opening behind it at about
+// the Mach angle. A hyperbola r(s) = tan(mu) sqrt(s^2 + 2 s Rc / tan^2 mu) with
+// the nose radius of curvature Rc of a blunt body's bow shock; drawn as a
+// refracting sheet: bright where seen edge-on, clear face-on. Its strength
+// follows the dynamic pressure (invisible in the thin air of the coast).
+
+const shockUni = { intensity: { value: 0 }, time: { value: 0 } };
+const shockMat = new THREE.ShaderMaterial({
+  uniforms: shockUni, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  vertexShader: /* glsl */`
+    #include <common>
+    #include <logdepthbuf_pars_vertex>
+    varying vec3 vN; varying vec3 vV; varying float vS;
+    void main(){
+      vec4 w = modelMatrix*vec4(position,1.);
+      vN = normalize(mat3(modelMatrix)*normal);
+      vV = normalize(cameraPosition - w.xyz);
+      vS = uv.y;
+      gl_Position = projectionMatrix*viewMatrix*w;
+      #include <logdepthbuf_vertex>
+    }`,
+  fragmentShader: /* glsl */`
+    #include <common>
+    #include <logdepthbuf_pars_fragment>
+    uniform float intensity, time;
+    varying vec3 vN; varying vec3 vV; varying float vS;
+    void main(){
+      #include <logdepthbuf_fragment>
+      float rim = pow(clamp(1. - abs(dot(normalize(vN), normalize(vV))), 0., 1.), 3.0);
+      float fade = smoothstep(1.0, 0.25, vS) * smoothstep(0.0, 0.03, vS);
+      float a = rim * fade * intensity;
+      gl_FragColor = vec4(vec3(0.82, 0.9, 1.0) * a, a);
+    }`
+});
+const shockMesh = new THREE.Mesh(new THREE.BufferGeometry(), shockMat);
+shockMesh.frustumCulled = false;
+scene.add(shockMesh);
+let shockKey = '';
+function shockGeometry(mach, Rc, len) {
+  const mu = Math.asin(1 / Math.max(mach, 1.001)), tm = Math.tan(mu);
+  const pts = [];
+  for (let k = 0; k <= 48; k++) {
+    const s = len * Math.pow(k / 48, 1.6);
+    pts.push(new THREE.Vector2(tm * Math.sqrt(s * s + 2 * s * Rc / (tm * tm)), -s));
+  }
+  return new THREE.LatheGeometry(pts, 72);            // axis -Y: we turn it onto -V
+}
+
+// vapor cone: condensation in the expansion round the body near Mach 1 in moist
+// low air. A noisy white collar opening behind the leading end.
+const vaporUni = { intensity: { value: 0 }, time: { value: 0 } };
+const vaporMat = new THREE.ShaderMaterial({
+  uniforms: vaporUni, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  vertexShader: /* glsl */`
+    #include <common>
+    #include <logdepthbuf_pars_vertex>
+    varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+    void main(){
+      vUv = uv;
+      vec4 w = modelMatrix*vec4(position,1.);
+      vN = normalize(mat3(modelMatrix)*normal);
+      vV = normalize(cameraPosition - w.xyz);
+      gl_Position = projectionMatrix*viewMatrix*w;
+      #include <logdepthbuf_vertex>
+    }`,
+  fragmentShader: /* glsl */`
+    #include <common>
+    #include <logdepthbuf_pars_fragment>
+    uniform float intensity, time;
+    varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+    ${NOISE}
+    void main(){
+      #include <logdepthbuf_fragment>
+      float n = 0.6*vnoise(vec2(vUv.x*38., vUv.y*6. - time*3.)) + 0.4*vnoise(vec2(vUv.x*90., vUv.y*14. + time*5.));
+      float band = smoothstep(0.0, 0.25, vUv.y) * smoothstep(1.0, 0.45, vUv.y);
+      float soft = 0.45 + 0.55*pow(clamp(1. - abs(dot(normalize(vN), normalize(vV))), 0., 1.), 0.7);
+      float a = clamp(band * soft * (0.35 + 0.9*n) * intensity, 0., 0.85);
+      gl_FragColor = vec4(vec3(0.96, 0.97, 1.0), a);
+    }`
+});
+const vaporMesh = (() => {
+  const pts = [];
+  for (let k = 0; k <= 24; k++) { const u = k / 24; pts.push(new THREE.Vector2(R_BOOSTER + 0.3 + 7.5 * Math.pow(u, 0.8), -u * 14.0)); }
+  return new THREE.Mesh(new THREE.LatheGeometry(pts, 96), vaporMat);
+})();
+vaporMesh.frustumCulled = false;
+scene.add(vaporMesh);
+
+const _vh = new THREE.Vector3(), _nose = new THREE.Vector3(), _lead = new THREE.Vector3(), _qa = new THREE.Quaternion();
+function updateAeroEffects(st, videoT) {
+  const V = st.v.length(), atm = atmos(st.p.y), mach = V / atm.a, q = 0.5 * atm.rho * V * V;
+  shockUni.time.value = videoT; vaporUni.time.value = videoT;
+  if (V < 30) { shockMesh.visible = false; vaporMesh.visible = false; return { mach, q }; }
+  _vh.copy(st.v).normalize();
+  _nose.set(1, 0, 0).applyQuaternion(st.q);
+  // the leading end: the one facing the oncoming air (engines first on the way down)
+  const noseLeads = _nose.dot(_vh) > 0;
+  _lead.copy(st.p).addScaledVector(_nose, noseLeads ? NOSE_X : AFT_X);
+  // shock: stand-off ~0.25 R ahead of the leading face, along the flight direction
+  const sI = 0.55 * THREE.MathUtils.smoothstep(q, 800, 25000) * THREE.MathUtils.smoothstep(mach, 1.03, 1.25);
+  shockMesh.visible = sI > 0.003;
+  if (shockMesh.visible) {
+    const key = `${mach.toFixed(2)}`;
+    if (key !== shockKey) { shockMesh.geometry.dispose(); shockMesh.geometry = shockGeometry(mach, 1.4 * R_BOOSTER, 5 * L_BOOSTER); shockKey = key; }
+    shockMesh.position.copy(_lead).addScaledVector(_vh, 0.3 * R_BOOSTER);
+    shockMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), _vh);   // lathe +Y -> flight direction
+    shockUni.intensity.value = sI;
+  }
+  // vapor cone: near Mach 1, low (moist) air only
+  const vI = Math.exp(-(((mach - 1.0) / 0.07) ** 2)) * (1 - THREE.MathUtils.smoothstep(st.p.y, 3500, 9000))
+           * THREE.MathUtils.smoothstep(q, 5000, 20000);
+  vaporMesh.visible = vI > 0.01;
+  if (vaporMesh.visible) {
+    // a few metres behind the leading face, round the body, opening away from the flight direction
+    vaporMesh.position.copy(_lead).addScaledVector(_vh, -6.0);
+    vaporMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), _vh);
+    vaporUni.intensity.value = vI;
+  }
+  return { mach, q };
+}
+
+// ---------------------------------------------------------------------------
+// Starship (the upper stage) for the hot-staging prologue: stainless barrel,
+// ogive nose, black heat shield on the belly half, four flaps (straight
+// trailing edges, swept leading edges), aft skirt round three sea-level and
+// three vacuum Raptors. Body axes as the booster: +X up the stack.
+
+const SHIP = { barrel: 33.0, nose: 19.0, R: 4.5 };
+const ship = new THREE.Group();
+ship.visible = false;
+scene.add(ship);
+const shipEngines = [];
+{
+  const tileMat = new THREE.MeshStandardMaterial({ color: 0x141416, metalness: 0.1, roughness: 0.85 });
+  const R = SHIP.R, Lb = SHIP.barrel, Ln = SHIP.nose;
+  const rho = (R * R + Ln * Ln) / (2 * R);
+  const ogive = (sx) => Math.sqrt(Math.max(rho * rho - (Ln - sx) ** 2, 0)) + R - rho;
+  // barrel + nose as one lathe profile (local Y up), split into a steel half and a tiled half
+  const prof = [new THREE.Vector2(0.01, 0), new THREE.Vector2(R, 0), new THREE.Vector2(R, Lb)];
+  for (let k = 1; k <= 40; k++) { const sx = Ln * k / 40; prof.push(new THREE.Vector2(Math.max(ogive(sx), 0.02), Lb + sx)); }
+  const half = (phi0, mat) => {
+    const m = new THREE.Mesh(new THREE.LatheGeometry(prof, 48, phi0, Math.PI), mat);
+    m.rotation.z = -Math.PI / 2;                        // lathe +Y -> body +X
+    m.castShadow = true;
+    ship.add(m);
+  };
+  half(Math.PI, steelMat);                               // lee side
+  half(0, tileMat);                                      // belly (heat shield)
+  // flaps: trapezoids in the (x, r) plane, extruded through their thickness
+  const flap = (x0, x1, reach, taper, th, rootR) => {
+    const sh = new THREE.Shape();
+    const tip1 = x0 + taper * (x1 - x0);
+    sh.moveTo(x0, rootR - 0.2); sh.lineTo(x1, rootR - 0.2); sh.lineTo(tip1, rootR + reach); sh.lineTo(x0, rootR + reach);
+    sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: th, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 1 });
+    g.translate(0, 0, -th / 2);
+    return g;
+  };
+  const flapMat = tileMat;
+  for (const [x0, x1, reach, taper, th, rr] of [[2.5, 11.5, 3.6, 0.55, 0.35, R], [Lb + 2.0, Lb + 8.5, 2.4, 0.45, 0.3, ogive(5.25)]]) {
+    const g = flap(x0, x1, reach, taper, th, rr);
+    for (const side of [1, -1]) {
+      const m = new THREE.Mesh(g, flapMat);
+      // shape (x, r) with r along +Y
+      // the shape's r axis (+Y) onto +/-Z: the flaps sit where the heat shield (+Y half) meets the steel
+      m.rotation.x = side > 0 ? Math.PI / 2 : -Math.PI / 2;
+      m.castShadow = true;
+      ship.add(m);
+    }
+  }
+  // engines: 3 sea-level Raptors (exit 1.3 m) round the axis, 3 RVacs (2.3 m) outside
+  const bell = (rExit, len) => {
+    const pts = [];
+    for (let k = 0; k <= 16; k++) { const u = k / 16; pts.push(new THREE.Vector2(0.35 + (rExit - 0.35) * Math.pow(u, 0.6), -u * len)); }
+    return new THREE.LatheGeometry(pts, 28);
+  };
+  const eng = (r, azDeg, rExit, len, vac) => {
+    const g = new THREE.Group();
+    const a = THREE.MathUtils.degToRad(azDeg);
+    g.position.set(0.6, r * Math.cos(a), r * Math.sin(a));
+    const b = new THREE.Mesh(bell(rExit, len), bellMat.clone());
+    b.rotation.z = -Math.PI / 2; g.add(b);
+    const pl = new THREE.Mesh(plumeGeo, plumeMaterial());
+    pl.rotation.z = -Math.PI / 2; pl.position.x = -len + 0.1; pl.frustumCulled = false; pl.visible = false;
+    pl.scale.set(1, rExit / 0.65, rExit / 0.65);
+    g.add(pl); ship.add(g);
+    shipEngines.push({ plume: pl, bell: b, u: plumeUniformsList[plumeUniformsList.length - 1], vac });
+  };
+  for (const az of [0, 120, 240]) eng(1.3, az, 0.65, 2.0, false);
+  for (const az of [60, 180, 300]) eng(3.4, az, 1.15, 3.2, true);
+}
+
+// hot-stage glow: light and a venting fan at the hot stage, following the plates'
+// gas temperature history from rocketcfd (viz3d/data/hotstage.json, written by
+// tools/hotstage_export.py) or, without it, a start-up curve of the same shape
+const HS = await (async () => {
+  try { const r = await fetch('./data/hotstage.json'); if (r.ok) return await r.json(); } catch (e) { /* none */ }
+  return null;
+})();
+function hotstageHeat(tms) {
+  if (HS && HS.t_ms && HS.t_ms.length > 1) {
+    const ts = HS.t_ms, Ts = HS.plates_T;
+    const t = Math.min(tms, ts[ts.length - 1]);
+    let k = 0; while (k < ts.length - 2 && ts[k + 1] < t) k++;
+    const u = Math.min(1, Math.max(0, (t - ts[k]) / Math.max(ts[k + 1] - ts[k], 1e-9)));
+    const T = Ts[k] + (Ts[k + 1] - Ts[k]) * u;
+    return Math.min(1, Math.max(0, (T - 300) / 3000));
+  }
+  return THREE.MathUtils.smoothstep(tms, 0, 40);
+}
+const hsLight = new THREE.PointLight(0xff9a50, 0, 0, 2);
+scene.add(hsLight);
+const ventUni = { intensity: { value: 0 }, time: { value: 0 }, spread: { value: 0 } };
+const ventMesh = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 96, 1, true), new THREE.ShaderMaterial({
+  uniforms: ventUni, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  vertexShader: /* glsl */`
+    #include <common>
+    #include <logdepthbuf_pars_vertex>
+    uniform float spread; varying vec2 vUv;
+    void main(){
+      vUv = uv;
+      vec3 p = position;
+      float r = mix(4.7, 4.7 + 26.0*spread, uv.y);               // a fan: the gas leaving between the struts
+      p.xz *= r; p.y *= 3.5 + 6.0*uv.y*spread;
+      gl_Position = projectionMatrix*viewMatrix*modelMatrix*vec4(p,1.);
+      #include <logdepthbuf_vertex>
+    }`,
+  fragmentShader: /* glsl */`
+    #include <common>
+    #include <logdepthbuf_pars_fragment>
+    uniform float intensity, time; varying vec2 vUv;
+    ${NOISE}
+    void main(){
+      #include <logdepthbuf_fragment>
+      float struts = 0.55 + 0.45*cos(vUv.x*6.2831*16.);           // between the truss tubes
+      float n = vnoise(vec2(vUv.x*40., vUv.y*5. - time*9.));
+      float a = intensity * struts * (0.4 + 0.8*n) * pow(1. - vUv.y, 1.6);
+      vec3 col = mix(vec3(1.0, 0.62, 0.3), vec3(0.6, 0.65, 1.0), vUv.y);
+      gl_FragColor = vec4(col*a, a);
+    }`
+}));
+ventMesh.frustumCulled = false; ventMesh.visible = false;
+scene.add(ventMesh);
+
+// prologue timeline [s of video]: stack coasting with the booster's centre
+// engines; the ship's sea-level Raptors light, then the vacuum ones; the ship
+// pulls away and the booster's engines shut down; then the mission film.
+const PRO_S = 8.0, PRO_FRAMES = Math.round(PRO_S * (M.frames.fps || 30));
+const PRO_IGN = 1.6, PRO_VAC = 2.6, PRO_SEP = 3.6, PRO_ACC = 22.0;
+const st0 = stateAt(M.t[0]);
+const axis0 = new THREE.Vector3(1, 0, 0).applyQuaternion(st0.q);
+function shipGap(tp) { return tp < PRO_SEP ? 0.0 : 0.5 * PRO_ACC * (tp - PRO_SEP) ** 2; }   // tp: prologue time
+function placeShip(tp, worldT) {
+  // worldT: time relative to the mission's t = 0 (negative in the prologue)
+  const gap = shipGap(tp);
+  ship.visible = gap < 6000;
+  ship.position.copy(st0.p).addScaledVector(st0.v, worldT).addScaledVector(axis0, NOSE_X + 0.4 + gap);
+  ship.quaternion.copy(st0.q);
+  const slOn = tp > PRO_IGN, vacOn = tp > PRO_VAC;
+  shipEngines.forEach((e) => {
+    const on = e.vac ? vacOn : slOn;
+    const thr = on ? Math.min(1, (tp - (e.vac ? PRO_VAC : PRO_IGN)) / 0.6) : 0;
+    e.plume.visible = on;
+    e.u.intensity.value = (0.25 + 0.75 * thr) * 0.55;
+    // drawn as a partly expanded plume: the full high-altitude balloon would bury the stack
+    e.u.time.value = tp; e.u.alt.value = 26000; e.u.len.value = 45 + 70 * thr;
+    e.bell.material.emissive.setRGB(on ? 0.9 : 0, on ? 0.35 : 0, on ? 0.12 : 0);
+    e.bell.material.emissiveIntensity = on ? 0.6 : 0;
+  });
+  // the hot stage while the plumes still hit it (they leave it as the gap opens)
+  const heat = slOn ? hotstageHeat((tp - PRO_IGN) * 1000 * 0.04 + 40 * Math.min(1, (tp - PRO_IGN) / 1.2)) : 0;
+  const near = 1 - THREE.MathUtils.smoothstep(gap, 3, 40);
+  const top = new THREE.Vector3().copy(st0.p).addScaledVector(st0.v, worldT).addScaledVector(axis0, TOP_X + 1.5);
+  hsLight.position.copy(top);
+  hsLight.intensity = 1.2e4 * heat * near;
+  ventMesh.visible = heat * near > 0.01;
+  ventMesh.position.copy(top);
+  ventMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis0);
+  ventUni.intensity.value = 0.9 * heat * near;
+  ventUni.spread.value = THREE.MathUtils.smoothstep(tp, PRO_IGN, PRO_IGN + 1.5);
+  ventUni.time.value = tp;
+}
+function drawPrologue(tp) {
+  const worldT = tp - PRO_S;
+  const st = Object.assign({}, st0);
+  st.p = st0.p.clone().addScaledVector(st0.v, worldT);
+  st.t = M.t[0];
+  booster.position.copy(st.p); booster.quaternion.copy(st0.q);
+  finMeshes.forEach((f, c) => { f.rotation.z = THREE.MathUtils.degToRad(st0.fins[c]); });
+  // the booster's centre engines run until the ship is clear
+  const centreOn = tp < PRO_SEP + 0.8;
+  engines.forEach((e, k) => {
+    const [u, v] = M.engines.pos[k];
+    const lit = centreOn && Math.hypot(u, v) < 0.4;
+    e.plume.visible = lit;
+    e.u.intensity.value = lit ? 0.5 : 0; e.u.time.value = tp; e.u.alt.value = 26000; e.u.len.value = 90;
+    e.bell.material.emissiveIntensity = lit ? 0.6 : 0;
+  });
+  engineLight.intensity = 0;
+  placeShip(tp, worldT);
+  updateAeroEffects(st, tp);
+  // camera: side-on at the hot stage, easing back and up the stack as the ship leaves
+  const side = new THREE.Vector3(0, 1, 0).cross(axis0);
+  if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
+  side.normalize();
+  const k = THREE.MathUtils.smoothstep(tp, PRO_SEP - 0.5, PRO_S);
+  const look = new THREE.Vector3().copy(st.p).addScaledVector(axis0, TOP_X + 2 + 0.45 * shipGap(tp) * k);
+  const dist = THREE.MathUtils.lerp(62, 260, k);
+  camera.position.copy(look).addScaledVector(side, dist).addScaledVector(axis0, -12 + 30 * k)
+    .add(new THREE.Vector3(0, 10, 0));
+  camera.up.set(0, 1, 0); camera.lookAt(look);
+  camera.fov = THREE.MathUtils.lerp(32, 36, k); camera.updateProjectionMatrix();
+  const camAlt = camera.position.y + (camera.position.x ** 2 + camera.position.z ** 2) / (2 * R_EARTH);
+  skyUniforms.camAlt.value = camAlt; skyUniforms.camPos.value.copy(camera.position);
+  earthUniforms.camAlt.value = camAlt; earthUniforms.camPos.value.copy(camera.position);
+  sky.position.copy(camera.position);
+  bloom.strength = 0.5;
+  composer.render();
+  miniBooster.quaternion.copy(st0.q);
+  attR.render(attScene, attCam);
+  updateHud(st, 1, 0, 0);
+  $('phase').textContent = tp < PRO_IGN ? 'STAGE SEPARATION' : 'HOT STAGING';
+  $('warpx').textContent = '1×'; $('warpsub').textContent = 'REAL TIME';
+}
+
 // ---------------------------------------------------------------------------
 // entry points
 
 const F = M.frames;
-window.FRAME_COUNT = F.t.length;
+const PROLOGUE = !params.has('noprologue');
+window.FRAME_COUNT = F.t.length + (PROLOGUE ? PRO_FRAMES : 0);
 const SHOT = F.shot || F.t.map(() => 0);
 // start frame of the hold run / shot segment each frame belongs to
 const runStart = (same) => {
@@ -1443,6 +1792,10 @@ const runStart = (same) => {
 const HOLD_START = runStart((a, b) => F.rate[a] === 0 && F.rate[b] === 0);
 const SHOT_START = runStart((a, b) => SHOT[a] === SHOT[b]);
 window.renderFrame = (k) => {
+  if (PROLOGUE) {
+    if (k < PRO_FRAMES) { drawPrologue(Math.max(0, k) / F.fps); return true; }
+    k -= PRO_FRAMES;
+  }
   k = Math.max(0, Math.min(F.t.length - 1, k));
   const holdT = F.rate[k] === 0 ? (k - HOLD_START[k]) / F.fps : 0;
   const shot = SHOT[k] || 0;
@@ -1457,7 +1810,7 @@ if (!RENDER) {
   controls.enabled = false;
   let frame = 0, playing = true;
   $('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; };
-  $('scrub').oninput = (e) => { frame = Math.round(e.target.value / 1000 * (F.t.length - 1)); };
+  $('scrub').oninput = (e) => { frame = Math.round(e.target.value / 1000 * (window.FRAME_COUNT - 1)); };
   $('free').onchange = (e) => { controls.enabled = e.target.checked; };
   window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
@@ -1467,9 +1820,9 @@ if (!RENDER) {
   let last = performance.now(), acc = 0;
   const loop = (now) => {
     const dt = Math.min((now - last) / 1000, 0.1); last = now;
-    if (playing) { acc += dt * F.fps; const adv = Math.floor(acc); acc -= adv; frame = (frame + adv) % F.t.length; }
+    if (playing) { acc += dt * F.fps; const adv = Math.floor(acc); acc -= adv; frame = (frame + adv) % window.FRAME_COUNT; }
     window.renderFrame(frame);
-    $('scrub').value = Math.round(1000 * frame / (F.t.length - 1));
+    $('scrub').value = Math.round(1000 * frame / (window.FRAME_COUNT - 1));
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);

@@ -221,6 +221,27 @@ in headless Chromium, frame by frame, then encodes the frames with ffmpeg:
   the tower north of the catch point. `--tower 1` gives the ocean-facing
   Tower 1. Your own `booster.glb` / `tower.glb` in `viz3d/assets/models/`
   replace the procedural models (see the README there).
+- **Hot-staging prologue:** 8 s before separation, the whole stack. The
+  booster's centre engines are still running; Starship's three sea-level
+  Raptors light on the hot stage, then the three RVacs. The hot stage glows
+  and vents between the truss tubes, then the ship pulls away on its plume
+  and the booster's engines shut down. Starship is procedural: a stainless
+  barrel, an ogive nose, a black heat shield on the belly, four flaps with
+  straight trailing edges and swept leading edges, and the six engines. The
+  glow follows the protection plates' gas-temperature history from a
+  rocketcfd hot-staging run: `python viz3d/tools/hotstage_export.py
+  ../rocketcfd/results/hot_staging_v4` writes `viz3d/data/hotstage.json`.
+  Without that file it uses a start-up curve of the same shape. `?noprologue`
+  leaves the prologue out.
+- **Shock and vapor cones:** the Mach number and dynamic pressure come from
+  the trajectory and a US 1976 atmosphere.
+  - The bow shock stands off the leading end, the engines on the way down. It
+    is drawn as a refracting sheet that opens at about the Mach angle: a
+    hyperbola with the bow-shock nose radius of a blunt body. Its strength
+    follows the dynamic pressure, so it is clear in the thin air of the coast
+    and strongest at Mach 2-3 below 15 km.
+  - Near Mach 1 below ~9 km, at the start of the landing burn, a noisy white
+    condensation collar forms round the engine section.
 - **Cameras:** one continuous move from separation to the approach: a chase
   orbit through flip and boostback that swings up behind the booster to
   look down on it and ahead toward the Earth and the tower through the coast.
