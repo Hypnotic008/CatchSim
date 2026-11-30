@@ -507,6 +507,7 @@ const azYZ = (deg, r) => [-r * Math.sin(THREE.MathUtils.degToRad(deg)), r * Math
     const f = gridFin();
     finMeshes.push(f);
     const piv = new THREE.Group();
+    piv.userData.finPivot = true;
     piv.rotation.x = THREE.MathUtils.degToRad(deg);
     f.position.set(FIN_X, 0, R_BOOSTER);
     const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.7, 0.3, 32), finMat);
@@ -1779,6 +1780,51 @@ const shipEngines = [];
   };
   for (const az of [0, 120, 240]) eng(1.3, az, 0.65, 2.4, false);
   for (const az of [60, 180, 300]) eng(3.2, az, 1.15, 3.2, true);
+}
+
+// Reference CAD (viz3d/tools/refcad_export.py: the detailed Super Heavy and Starship models in
+// rocketcfd's cad/ folder, as GLB). When present they replace the procedural hull, truss, chines,
+// engines and ship; the plumes, the engine light and the animated grid fins stay (the fins take
+// the model's own fin shape and move up into its sockets). ?procedural keeps the built-in models.
+const REF = await (async () => {
+  if (params.has('procedural')) return null;
+  try {
+    const r = await fetch('./assets/ref/ref.json');
+    if (!r.ok) return null;
+    const info = await r.json();
+    const ld = new GLTFLoader();
+    const get = async (n) => { try { return (await ld.loadAsync(`./assets/ref/${n}.glb`)).scene; } catch (e) { return null; } };
+    return { info, booster: await get('booster'), ship: await get('ship'), fin: await get('gridfin') };
+  } catch (e) { return null; }
+})();
+if (REF) {
+  const vmat = (metal, rough) => new THREE.MeshStandardMaterial({ vertexColors: true, metalness: metal, roughness: rough });
+  // cast shadows on the ground, but no self-shadowing: the dense CAD mesh shows shadow acne
+  const dress = (root, mat) => { root.traverse((o) => { if (o.isMesh) { o.material = mat; o.castShadow = true; o.receiveShadow = false; } }); };
+  if (REF.booster) {
+    const keep = new Set([engineLight, ...engines.map((e) => e.group)]);
+    booster.children.forEach((c) => { if (!keep.has(c) && !c.userData.finPivot) c.visible = false; });
+    engines.forEach((e) => { e.group.children.forEach((c) => { if (c !== e.plume) c.visible = false; }); });
+    dress(REF.booster, vmat(0.75, 0.32));
+    REF.booster.position.x = X0;                       // the model's x is from the engine exits
+    booster.add(REF.booster);
+    if (REF.fin) {
+      let finGeo = null;
+      REF.fin.traverse((o) => { if (o.isMesh && !finGeo) finGeo = o.geometry; });
+      const finRefMat = vmat(0.7, 0.4);
+      finMeshes.forEach((f) => {
+        f.geometry = finGeo; f.material = finRefMat;
+        f.position.x = X0 + REF.info.fin_x;            // in the model's sockets
+        f.parent.children.forEach((c) => { if (c !== f) c.visible = false; });   // its own sockets
+      });
+    }
+  }
+  if (REF.ship) {
+    ship.children.forEach((c) => { if (!shipEngines.some((e) => e.plume.parent === c)) c.visible = false; });
+    shipEngines.forEach((e) => { e.plume.parent.children.forEach((c) => { if (c !== e.plume) c.visible = false; }); });
+    dress(REF.ship, vmat(0.55, 0.45));
+    ship.add(REF.ship);
+  }
 }
 
 // hot-stage glow: light and a venting fan at the hot stage, following the plates'

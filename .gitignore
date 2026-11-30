@@ -4,3 +4,4 @@ __pycache__/
 .venv/
 out/
 figs/*.pkl
+viz3d/assets/ref/
