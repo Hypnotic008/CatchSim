@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rocketcfd — Dalen Wagga</title>
+<meta name="description" content="A 3-D GPU compressible-flow solver for Super Heavy descent and Starship hot staging.">
+<meta property="og:title" content="rocketcfd — Dalen Wagga">
+<meta property="og:image" content="https://hypnotic008.github.io/CatchSim/projects/rocketcfd/assets/images/hotstage_cutaway.jpg">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="topnav"><a class="back" href="../../">&larr; Back to portfolio</a></nav>
+  <header>
+    <div class="eyebrow">CFD · In progress</div>
+    <h1>rocketcfd: a compressible-flow solver</h1>
+    <p class="lede">A 3-D solver aimed at Super Heavy's engines-first descent, started to replace estimated aerodynamic coefficients in my catch simulation. I directed the goals, cases and vehicle setup, and ran it on my own GPU. The code was written with Claude Code.</p>
+    <ul class="tags"><li>Python</li><li>PyTorch</li><li>NVIDIA Warp</li><li>Finite volume</li><li>k-ω SST</li><li>LES</li><li>Claude Code</li></ul>
+    <div class="btns"><a class="btn primary" href="https://github.com/Hypnotic008/rocketcfd" target="_blank" rel="noopener">Source on GitHub</a></div>
+  </header>
+  <section>
+    <h2>Hot staging</h2>
+    <p class="muted">Starship's six engines light while it still sits on the booster, at Mach 4.5 and 65 km. The exhaust hits the booster's dome and protection plates, then vents out through the truss.</p>
+    <video controls loop muted playsinline preload="none" poster="assets/images/hotstage_cutaway.jpg"><source src="assets/videos/hotstage_cutaway.mp4" type="video/mp4"><a href="assets/videos/hotstage_cutaway.mp4">Download the video</a></video>
+    <p class="caption">Cutaway view. Surfaces show the gas temperature at the wall, and the plume shows how much of the gas is exhaust. The side panels show temperature and pressure through two engines.</p>
+    <video controls loop muted playsinline preload="none" poster="assets/images/hotstage_stack.jpg"><source src="assets/videos/hotstage_stack.mp4" type="video/mp4"><a href="assets/videos/hotstage_stack.mp4">Download the video</a></video>
+    <p class="caption">The whole stack from outside, with the exhaust pushing the oncoming air aside.</p>
+  </section>
+  <section>
+    <h2>Booster descent</h2>
+    <p class="muted">Schlieren-style views, which show where the air's density changes sharply. The bow shock stands ahead of the engines, and unsteady flow runs along the hull past the grid fins.</p>
+    <video controls loop muted playsinline preload="none" poster="assets/images/descent_side.jpg"><source src="assets/videos/descent_side.mp4" type="video/mp4"><a href="assets/videos/descent_side.mp4">Download the video</a></video>
+    <p class="caption">First plane through the booster.</p>
+    <video controls loop muted playsinline preload="none" poster="assets/images/descent_top.jpg"><source src="assets/videos/descent_top.mp4" type="video/mp4"><a href="assets/videos/descent_top.mp4">Download the video</a></video>
+    <p class="caption">Second plane, at a right angle to the first.</p>
+  </section>
+  <section>
+    <h2>Checks against known solutions</h2>
+    <div class="table-wrap"><table><thead><tr><th>Case</th><th>Compared with</th><th>Result</th></tr></thead><tbody><tr><td>Sod shock tube</td><td>Exact solution</td><td>0.16% mean density error</td></tr><tr><td>Mach 4 cylinder, stagnation pressure</td><td>Rayleigh pitot formula</td><td>Within 1%</td></tr><tr><td>Mach 4 cylinder, shock standoff</td><td>Billig correlation</td><td>About 7% high</td></tr><tr><td>Turbulent flat plate, skin friction</td><td>White correlation</td><td>About 6% low</td></tr></tbody></table></div>
+    <div class="grid2" style="margin-top:20px">
+    <figure><img src="assets/images/sod.jpg" loading="lazy" alt="Sod shock tube: solver (dots) against the exact solution (lines)."><figcaption>Sod shock tube: solver (dots) against the exact solution (lines).</figcaption></figure>
+    <figure><img src="assets/images/cylinder.jpg" loading="lazy" alt="Mach 4 cylinder: Mach number, with the bow shock ahead of it."><figcaption>Mach 4 cylinder: Mach number, with the bow shock ahead of it.</figcaption></figure>
+    </div>
+  </section>
+  <section>
+    <h2>Known limits</h2>
+    <ul class="points"><li>Vehicle dimensions are estimates based on photos.</li><li>Unsteady (LES) runs are for flow structure and trends, not yet for precise numbers.</li><li>Pressures in the wake behind the vehicle are unreliable without viscous effects.</li><li>The grid-fin model has not been compared with wind-tunnel data yet.</li></ul>
+  </section>
+
+  <footer><a class="back" href="../../">&larr; Back to portfolio</a></footer>
+</div>
+</body>
+</html>

@@ -17,7 +17,7 @@
   <header>
     <div class="eyebrow">Guidance, Navigation &amp; Control</div>
     <h1>CatchSim: Super Heavy return and tower catch</h1>
-    <p class="lede">A 6-DOF, quaternion-based simulation of a Super Heavy V3 booster from hot-stage separation to the chopstick catch. It has closed-loop guidance for every phase, a 100-case Monte Carlo campaign and a 3-D render of the full flight.</p>
+    <p class="lede">A 6-DOF, quaternion-based simulation of a Super Heavy V3 booster from hot-stage separation to the chopstick catch. It has closed-loop guidance for every phase, a 100-case Monte Carlo campaign and a 3-D render of the full flight. I set the concept, vehicle data and test profiles, and built it with an AI coding assistant.</p>
     <ul class="tags">
       <li>Python</li><li>NumPy / SciPy</li><li>6-DOF dynamics</li><li>Quaternions</li>
       <li>Guidance &amp; control</li><li>Monte Carlo</li><li>Three.js</li>
@@ -30,11 +30,20 @@
 
   <section>
     <h2>Full flight, rendered in 3-D</h2>
-    <video controls playsinline preload="metadata" poster="assets/images/mission_overview.png">
+    <video controls playsinline preload="metadata" poster="assets/images/poster_catch.jpg">
       <source src="assets/videos/catch3d.mp4" type="video/mp4">
       Your browser can't play this video. <a href="assets/videos/catch3d.mp4">Download it</a> instead.
     </video>
-    <p class="caption">Boostback in real time, coast at 12×, the last 8 km at 3×, then the landing burn and catch in real time. Rendered frame by frame with Three.js in headless Chromium.</p>
+    <p class="caption">Hot staging, boostback, a time-lapsed coast, then the landing burn and catch in real time, followed by replays. Rendered frame by frame with Three.js in headless Chromium.</p>
+  </section>
+
+  <section>
+    <h2>Catch with an engine out</h2>
+    <video controls playsinline preload="metadata" poster="assets/images/poster_engine_out.jpg">
+      <source src="assets/videos/catch3d_engine_out.mp4" type="video/mp4">
+      Your browser can't play this video. <a href="assets/videos/catch3d_engine_out.mp4">Download it</a> instead.
+    </video>
+    <p class="caption">One of the final three engines shuts down 15 s into the landing burn. The booster finishes on two engines, hovers above the catch point and is caught 0.98 m off center, just inside the 1 m limit.</p>
   </section>
 
   <section>
@@ -42,7 +51,7 @@
     <div class="stats">
       <div class="stat"><b class="ok">101 / 101</b><span>dispersed cases caught (seed 42)</span></div>
       <div class="stat"><b>96.3%</b><span>95% lower bound on catch rate (Wilson)</span></div>
-      <div class="stat"><b>0.62 m</b><span>worst lateral error (limit 1 m)</span></div>
+      <div class="stat"><b>0.51 m</b><span>worst lateral error (limit 1 m)</span></div>
       <div class="stat"><b>1 / 41</b><span>catches with the original guidance</span></div>
     </div>
   </section>
@@ -61,7 +70,7 @@
 
   <section>
     <h2>Monte Carlo robustness</h2>
-    <p class="muted">Each case plans on the nominal models, flies a dispersed truth plant and guides on what it can measure in flight. Dispersions cover separation state, per-engine thrust, Isp, mass, drag, air density, surface winds up to 12 m/s, jet streams up to 60 m/s and wind-forecast error.</p>
+    <p class="muted">Each case plans on the nominal models, flies a dispersed truth plant and guides on what it can measure in flight. Dispersions cover separation state, per-engine thrust, Isp, mass, drag, air density, surface winds up to 12 m/s, jet streams up to 60 m/s and wind-forecast error. Engine failures are included too: 26 cases lost at least one engine, and all 26 were caught.</p>
     <figure>
       <img src="assets/images/monte_carlo.png" width="2080" height="1300" loading="lazy" alt="Monte Carlo footprint, ignition dispersion, margins, trajectories, propellant and sensitivity">
       <figcaption>Footprint, ignition dispersion, margin on every criterion, landing trajectories, propellant and sensitivity. <a href="assets/data/monte_carlo.csv" download>Download the raw CSV</a>.</figcaption>
@@ -70,13 +79,13 @@
       <table>
         <thead><tr><th>Catch criterion</th><th>Limit</th><th>Median</th><th>95th pct</th><th>Worst</th></tr></thead>
         <tbody>
-          <tr><td>Lateral error</td><td class="num">1 m</td><td class="num">0.15 m</td><td class="num">0.47 m</td><td class="num">0.62 m</td></tr>
-          <tr><td>Horizontal speed</td><td class="num">0.5 m/s</td><td class="num">0.02 m/s</td><td class="num">0.18 m/s</td><td class="num">0.22 m/s</td></tr>
-          <tr><td>Vertical speed</td><td class="num">1 m/s</td><td class="num">0.50 m/s</td><td class="num">0.62 m/s</td><td class="num">0.67 m/s</td></tr>
-          <tr><td>Tilt</td><td class="num">0.5°</td><td class="num">0.17°</td><td class="num">0.24°</td><td class="num">0.25°</td></tr>
-          <tr><td>Body rate</td><td class="num">1°/s</td><td class="num">0.04°/s</td><td class="num">0.10°/s</td><td class="num">0.32°/s</td></tr>
-          <tr><td>Vertical error</td><td class="num">1 m</td><td class="num">0.01 m</td><td class="num">0.02 m</td><td class="num">0.02 m</td></tr>
-          <tr><td>Fin roll</td><td class="num">10°</td><td class="num">0.00°</td><td class="num">0.00°</td><td class="num">0.00°</td></tr>
+          <tr><td>Lateral error</td><td class="num">1 m</td><td class="num">0.16 m</td><td class="num">0.31 m</td><td class="num">0.51 m</td></tr>
+          <tr><td>Horizontal speed</td><td class="num">0.5 m/s</td><td class="num">0.02 m/s</td><td class="num">0.21 m/s</td><td class="num">0.27 m/s</td></tr>
+          <tr><td>Vertical speed</td><td class="num">1 m/s</td><td class="num">0.69 m/s</td><td class="num">0.84 m/s</td><td class="num">0.92 m/s</td></tr>
+          <tr><td>Tilt</td><td class="num">0.5°</td><td class="num">0.19°</td><td class="num">0.23°</td><td class="num">0.24°</td></tr>
+          <tr><td>Body rate</td><td class="num">1°/s</td><td class="num">0.05°/s</td><td class="num">0.10°/s</td><td class="num">0.13°/s</td></tr>
+          <tr><td>Vertical error</td><td class="num">1 m</td><td class="num">0.02 m</td><td class="num">0.02 m</td><td class="num">0.03 m</td></tr>
+          <tr><td>Fin roll</td><td class="num">10°</td><td class="num">0.00°</td><td class="num">0.01°</td><td class="num">0.01°</td></tr>
         </tbody>
       </table>
     </div>
