@@ -354,13 +354,13 @@
             <ul>
               <li>Solves the Euler and Navier-Stokes equations by finite volume on a Cartesian grid, with the vehicle immersed in it, so no body-fitted mesh is needed</li>
               <li>Runs on CPU or NVIDIA GPU, with k-ω SST and large-eddy turbulence options, local grid refinement, and a desktop app for setting up and watching runs</li>
-              <li>Covers booster descent, engine plumes, and hot staging between Starship and Super Heavy</li>
+              <li>Covers booster reentry and descent, engine plumes, and hot staging between Starship and Super Heavy</li>
               <li>Includes an engineering-level Starship reentry model from orbit, with heating, tile temperatures, and guidance to a target point</li>
             </ul>
           </div>
           <div>
             <h4>Tools</h4>
-            <div class="tool-pills"><span class="pill">Python</span><span class="pill">PyTorch</span><span class="pill">NVIDIA Warp</span><span class="pill">Claude Code</span><span class="pill">ParaView</span></div>
+            <div class="tool-pills"><span class="pill">Python</span><span class="pill">PyTorch</span><span class="pill">NVIDIA Warp</span><span class="pill">Blender</span><span class="pill">Claude Code</span><span class="pill">ParaView</span></div>
             <h4 style="margin-top:18px;">Checks against known solutions</h4>
             <ul><li>Sod shock tube: 0.16% mean density error</li><li>Mach 4 cylinder: stagnation pressure within 1% of theory, shock standoff about 7% high</li><li>Turbulent flat plate: skin friction about 6% below the reference</li></ul>
             <h4 style="margin-top:18px;">Known limits</h4>
@@ -372,6 +372,7 @@
           <div class="proj-gallery-block">
             <h4>Gallery</h4>
             <div class="proj-gallery">
+              <a href="projects/rocketcfd/#reentry"><img src="images/rocketcfd-reentry.jpg" alt="Super Heavy V3 booster reentry at 15° angle of attack, vorticity in NASA LAVA style" title="Super Heavy V3 booster reentry at 15° angle of attack, vorticity in NASA LAVA style" loading="lazy"></a>
               <a href="images/rocketcfd-descent.jpg" target="_blank"><img src="images/rocketcfd-descent.jpg" alt="Coarse descent test: shock pattern and vortices on Super Heavy, colored by Mach number" title="Coarse descent test: shock pattern and vortices on Super Heavy, colored by Mach number" loading="lazy"></a>
               <a href="images/rocketcfd-landing-burn.jpg" target="_blank"><img src="images/rocketcfd-landing-burn.jpg" alt="Coarse landing burn test: exhaust plume temperature" title="Coarse landing burn test: exhaust plume temperature" loading="lazy"></a>
               <a href="images/rocketcfd-hotstage-geometry.jpg" target="_blank"><img src="images/rocketcfd-hotstage-geometry.jpg" alt="Hot-staging geometry cutaway" title="Hot-staging geometry cutaway" loading="lazy"></a>

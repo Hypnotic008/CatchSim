@@ -41,6 +41,14 @@ section { padding: 40px 0 8px; }
 
 /* Media */
 video { width: 100%; display: block; border-radius: 12px; background: #000; border: 1px solid var(--line); }
+.video-portrait { display: flex; justify-content: center; }
+video.portrait {
+  width: min(100%, 480px);
+  height: auto;
+  aspect-ratio: 1080 / 1350;
+  object-fit: contain;
+  background: #c5d0da;
+}
 .caption { color: var(--muted); font-size: 14px; margin-top: 8px; }
 figure { margin: 0 0 28px; }
 figure img { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line); background: #FFFFFF; }
