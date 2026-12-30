@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>rocketcfd — Dalen Wagga</title>
-<meta name="description" content="A 3-D GPU compressible-flow solver for Super Heavy reentry, descent, and Starship hot staging.">
+<meta name="description" content="A 3-D GPU compressible-flow solver for Super Heavy reentry, descent, and Starship V3 100 ms hot staging at 65 km and Mach 4.5.">
 <meta property="og:title" content="rocketcfd — Dalen Wagga">
-<meta property="og:image" content="https://hypnotic008.github.io/CatchSim/projects/rocketcfd/assets/images/reentry_aoa15.jpg">
+<meta property="og:image" content="https://hypnotic008.github.io/CatchSim/projects/rocketcfd/assets/images/hero_100ms_wide.jpg">
 <link rel="stylesheet" href="../../assets/css/site.css">
 </head>
 <body class="project-body">
@@ -25,7 +25,7 @@
   <header class="project-hero">
     <div class="eyebrow">CFD · In progress</div>
     <h1>rocketcfd: a compressible-flow solver</h1>
-    <p class="lede">A 3-D solver aimed at Super Heavy's engines-first descent, started to replace estimated aerodynamic coefficients in my catch simulation. I directed the goals, cases and vehicle setup, and ran it on my own GPU. The code was written with Claude Code.</p>
+    <p class="lede">A 3-D solver aimed at Super Heavy's engines-first descent, started to replace estimated aerodynamic coefficients in my catch simulation. The same code now covers Starship V3 hot staging: the first 100 ms after six Raptors light at 65 km and Mach 4.5. I directed the goals, cases and vehicle setup, and ran it on my own GPU. The code was written with Claude Code.</p>
     <ul class="tags"><li>Python</li><li>PyTorch</li><li>NVIDIA Warp</li><li>Finite volume</li><li>k-ω SST</li><li>LES</li><li>WENO5-Z</li><li>Claude Code</li></ul>
     <div class="btns"><a class="btn primary" href="https://github.com/Hypnotic008/rocketcfd" target="_blank" rel="noopener">Source on GitHub</a></div>
   </header>
@@ -38,7 +38,47 @@
   </nav>
   <section id="hot-staging">
     <h2>Hot staging</h2>
-    <p class="muted">Starship's six engines light while it still sits on the booster, at Mach 4.5 and 65 km. The exhaust hits the booster's dome and protection plates, then vents out through the truss.</p>
+    <p class="muted">Starship V3 lights all six Raptors while it still sits on the booster, at 65 km and Mach 4.5. The exhaust hits the forward dome, then vents through the V3 interstage. The first 100 ms are rendered in Blender Cycles OptiX.</p>
+
+    <div class="video-grid">
+      <figure>
+        <video controls muted playsinline loop preload="metadata" poster="assets/images/hero_100ms_closeup.jpg" width="1280" height="960">
+          <source src="assets/videos/hotstage_100ms_closeup_bells.mp4" type="video/mp4">
+          <a href="assets/videos/hotstage_100ms_closeup_bells.mp4">Download the video</a>
+        </video>
+        <figcaption>Close-up under the six Raptor bells and the V3 vented interstage.</figcaption>
+      </figure>
+      <figure>
+        <video controls muted playsinline loop preload="metadata" poster="assets/images/hero_100ms_wide.jpg" width="1280" height="960">
+          <source src="assets/videos/hotstage_100ms_wide_dome_heating.mp4" type="video/mp4">
+          <a href="assets/videos/hotstage_100ms_wide_dome_heating.mp4">Download the video</a>
+        </video>
+        <figcaption>Wide elevated view of the three grid fins and per-frame forward-dome thermal heating.</figcaption>
+      </figure>
+      <figure>
+        <video controls muted playsinline loop preload="metadata" poster="assets/images/hero_100ms_contours.jpg" width="1280" height="960">
+          <source src="assets/videos/hotstage_100ms_temp_contours.mp4" type="video/mp4">
+          <a href="assets/videos/hotstage_100ms_temp_contours.mp4">Download the video</a>
+        </video>
+        <figcaption>Translucent temperature-contour plume with a Kelvin isotherm colorbar.</figcaption>
+      </figure>
+    </div>
+
+    <div class="stats stats-hotstage">
+      <div class="stat"><b>−18,434 kN</b><span>booster axial load peak (−17,767 kN final)</span></div>
+      <div class="stat"><b>+1,722 kN</b><span>ship axial load peak (+1,619 kN final)</span></div>
+      <div class="stat"><b>6,102 K</b><span>dome gas temperature ignition spike</span></div>
+      <div class="stat"><b>1,206.6 kPa</b><span>dome pressure peak (132.1 kPa max mean)</span></div>
+      <div class="stat"><b>40 ms</b><span>all 6 Raptors at full throttle</span></div>
+    </div>
+    <p class="caption">Verified 100 ms peaks: booster axial load −18,434 kN peak (−17,767 kN final), ship axial load +1,722 kN peak (+1,619 kN final), dome gas temperature 6,102 K ignition spike / 2,556 K max mean / 3,629 K final peak, dome pressure 1,206.6 kPa peak / 132.1 kPa max mean, all 6 Raptors at full throttle by 40 ms.</p>
+
+    <video controls muted playsinline loop preload="metadata" poster="assets/images/hotstage_100ms_telemetry_final.png" width="1440" height="810">
+      <source src="assets/videos/hotstage_100ms_telemetry_active.mp4" type="video/mp4">
+      <a href="assets/videos/hotstage_100ms_telemetry_active.mp4">Download the video</a>
+    </video>
+    <p class="caption">100 ms Hot-Staging Active Telemetry. Axial loads, Raptor throttle ramp, forward-dome gas temperature, and dome pressure from 0 to 100 ms.</p>
+
     <video controls loop muted playsinline preload="none" poster="assets/images/hotstage_cutaway.jpg"><source src="assets/videos/hotstage_cutaway.mp4" type="video/mp4"><a href="assets/videos/hotstage_cutaway.mp4">Download the video</a></video>
     <p class="caption">Cutaway view. Surfaces show the gas temperature at the wall, and the plume shows how much of the gas is exhaust. The side panels show temperature and pressure through two engines.</p>
     <video controls loop muted playsinline preload="none" poster="assets/images/hotstage_stack.jpg"><source src="assets/videos/hotstage_stack.mp4" type="video/mp4"><a href="assets/videos/hotstage_stack.mp4">Download the video</a></video>
@@ -54,6 +94,11 @@
       </video>
     </div>
     <p class="caption">12.29M-cell (h = 0.15 m) WENO5-Z + SSP-RK3 LES of Super Heavy V3 booster reentry at 15° AoA with V3 grid fins (CD = 2.675 ± 0.015), rendered in Blender Cycles OptiX (NASA LAVA vorticity style).</p>
+    <video controls muted playsinline loop preload="metadata" poster="assets/images/reentry_telemetry_final.png" width="1440" height="810">
+      <source src="assets/videos/reentry_telemetry_active.mp4" type="video/mp4">
+      <a href="assets/videos/reentry_telemetry_active.mp4">Download the video</a>
+    </video>
+    <p class="caption">Booster Reentry Active Telemetry. Drag and normal-force coefficients, restoring moment, stagnation pressure, and bow-shock gas temperature from the same reentry run.</p>
     <figure>
       <img src="assets/images/surface_cp_h015_aoa15.png" loading="lazy" alt="Surface pressure coefficient on Super Heavy V3 at 15° angle of attack: high pressure at the engine bay, lower pressure toward the forward dome.">
       <figcaption>Surface pressure coefficient from the same 12.29M-cell run. High pressure is red at the engine bay and chines; lower pressure is blue toward the forward dome. Views show the windward side, leeward side, engine end, and grid fins.</figcaption>

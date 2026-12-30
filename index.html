@@ -89,17 +89,18 @@
       <article class="show-item">
         <div class="show-head">
           <h3 class="show-name"><a href="projects/rocketcfd/">rocketcfd</a></h3>
-          <p class="show-sub">Compressible GPU solver for Super Heavy descent</p>
+          <p class="show-sub">GPU solver for Super Heavy reentry and Starship hot staging</p>
         </div>
-        <a class="tile" id="cfd-tile" href="projects/rocketcfd/#reentry">
-          <img id="cfd-tile-img" src="images/rocketcfd-reentry.jpg" alt="Super Heavy V3 booster reentry at 15° angle of attack, vorticity in NASA LAVA style">
+        <a class="tile contain" id="cfd-tile" href="projects/rocketcfd/#hot-staging">
+          <img id="cfd-tile-img" src="projects/rocketcfd/assets/images/hero_100ms_wide.jpg" alt="Starship V3 100 ms hot staging at 65 km and Mach 4.5, with six Raptors lighting above the Super Heavy grid fins">
         </a>
         <div class="switcher" role="group" aria-label="rocketcfd visuals">
-          <button type="button" data-src="images/rocketcfd-reentry.jpg" data-alt="Super Heavy V3 booster reentry at 15° angle of attack, vorticity in NASA LAVA style" data-href="projects/rocketcfd/#reentry" aria-pressed="true">Reentry</button>
-          <button type="button" data-src="images/rocketcfd-schlieren-dark.jpg" data-alt="Schlieren view of Super Heavy descent: bow shock ahead of the engines and unsteady flow along the hull" data-href="projects/rocketcfd/#descent" aria-pressed="false">Schlieren</button>
-          <button type="button" data-src="images/rocketcfd-surface-cp-dark.jpg" data-alt="Super Heavy V3 surface pressure: high pressure at the engine bay, lower pressure toward the forward dome" data-href="projects/rocketcfd/#reentry" aria-pressed="false">Surface Cp</button>
+          <button type="button" data-src="projects/rocketcfd/assets/images/hero_100ms_wide.jpg" data-alt="Starship V3 100 ms hot staging at 65 km and Mach 4.5, with six Raptors lighting above the Super Heavy grid fins" data-href="projects/rocketcfd/#hot-staging" data-fit="contain" aria-pressed="true">Hot staging</button>
+          <button type="button" data-src="images/rocketcfd-reentry.jpg" data-alt="Super Heavy V3 booster reentry at 15° angle of attack, vorticity in NASA LAVA style" data-href="projects/rocketcfd/#reentry" data-fit="cover" aria-pressed="false">Reentry</button>
+          <button type="button" data-src="images/rocketcfd-schlieren-dark.jpg" data-alt="Schlieren view of Super Heavy descent: bow shock ahead of the engines and unsteady flow along the hull" data-href="projects/rocketcfd/#descent" data-fit="contain" aria-pressed="false">Schlieren</button>
+          <button type="button" data-src="images/rocketcfd-surface-cp-dark.jpg" data-alt="Super Heavy V3 surface pressure: high pressure at the engine bay, lower pressure toward the forward dome" data-href="projects/rocketcfd/#reentry" data-fit="contain" aria-pressed="false">Surface Cp</button>
         </div>
-        <p class="show-caption">A 3-D compressible-flow solver aimed at Super Heavy's engines-first descent, started to replace estimated aerodynamic coefficients in my catch simulation.</p>
+        <p class="show-caption">A 3-D compressible-flow solver for Super Heavy descent and Starship V3 hot staging: six Raptors light at 65 km and Mach 4.5, and the first 100 ms are rendered from the GPU run.</p>
         <p class="tool-line">Python · PyTorch · NVIDIA Warp · LES</p>
         <div class="show-links">
           <a href="projects/rocketcfd/">Write-up →</a>
@@ -109,12 +110,12 @@
           <summary>Technical notes</summary>
           <div class="notes-body">
             <h4>Overview</h4>
-            <p>A 3-D compressible-flow solver aimed at Super Heavy's engines-first descent, started to replace estimated aerodynamic coefficients in my catch simulation. I directed the goals, cases, and vehicle setup; the code was written with Claude Code.</p>
+            <p>A 3-D compressible-flow solver aimed at Super Heavy's engines-first descent, started to replace estimated aerodynamic coefficients in my catch simulation. It also covers Starship V3 hot staging at 65 km and Mach 4.5, including the first 100 ms after all six Raptors light. I directed the goals, cases, and vehicle setup; the code was written with Claude Code.</p>
             <h4>What it does</h4>
             <ul>
               <li>Solves the Euler and Navier-Stokes equations by finite volume on a Cartesian grid, with the vehicle immersed in it, so no body-fitted mesh is needed</li>
               <li>Runs on CPU or NVIDIA GPU, with k-ω SST and large-eddy turbulence options, local grid refinement, and a desktop app for setting up and watching runs</li>
-              <li>Covers booster reentry and descent, engine plumes, and hot staging between Starship and Super Heavy</li>
+              <li>Covers booster reentry and descent, engine plumes, and Starship V3 hot staging, including a 100 ms case at 65 km and Mach 4.5 with all six Raptors</li>
               <li>Includes an engineering-level Starship reentry model from orbit, with heating, tile temperatures, and guidance to a target point</li>
             </ul>
             <h4>Tools</h4>
@@ -127,6 +128,8 @@
             <a class="proj-link" href="projects/rocketcfd/">Full write-up and videos →</a></p>
             <h4>Gallery</h4>
             <div class="proj-gallery">
+              <a href="projects/rocketcfd/#hot-staging"><img src="projects/rocketcfd/assets/images/hero_100ms_wide.jpg" alt="Starship V3 100 ms hot staging, wide view of the grid fins and forward dome" loading="lazy"></a>
+              <a href="projects/rocketcfd/#hot-staging"><img src="projects/rocketcfd/assets/images/hero_100ms_closeup.jpg" alt="Close-up under the six Raptor bells during 100 ms hot staging" loading="lazy"></a>
               <a href="projects/rocketcfd/#reentry"><img src="images/rocketcfd-reentry.jpg" alt="Super Heavy V3 booster reentry at 15° angle of attack, vorticity in NASA LAVA style" loading="lazy"></a>
               <a href="projects/rocketcfd/#descent"><img src="images/rocketcfd-schlieren.jpg" alt="Schlieren view of Super Heavy descent: bow shock ahead of the engines and unsteady flow along the hull" loading="lazy"></a>
               <a href="projects/rocketcfd/#reentry"><img src="images/rocketcfd-surface-cp.jpg" alt="Super Heavy V3 surface pressure: high pressure at the engine bay, lower pressure toward the forward dome" loading="lazy"></a>
@@ -490,7 +493,7 @@
       img.src = btn.dataset.src;
       img.alt = btn.dataset.alt;
       tile.href = btn.dataset.href;
-      tile.classList.toggle('contain', btn.textContent !== 'Reentry');
+      tile.classList.toggle('contain', btn.dataset.fit !== 'cover');
       document.querySelectorAll('.switcher button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
     });
   });
