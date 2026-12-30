@@ -470,7 +470,8 @@ h2.sec-title {
 .show-links a:hover { border-color: #fff; }
 .switcher {
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 10px 14px;
   margin-top: 10px;
 }
 .switcher button {
@@ -483,6 +484,7 @@ h2.sec-title {
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  white-space: nowrap;
   cursor: pointer;
 }
 .switcher button[aria-pressed="true"],
@@ -654,6 +656,7 @@ h2.sec-title {
 
 video {
   width: 100%;
+  height: auto;
   display: block;
   border-radius: var(--tile);
   background: #000;
