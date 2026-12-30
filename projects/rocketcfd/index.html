@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>rocketcfd — Dalen Wagga</title>
-<meta name="description" content="A 3-D GPU compressible-flow solver for Super Heavy descent and Starship hot staging.">
+<meta name="description" content="A 3-D GPU compressible-flow solver for Super Heavy reentry, descent, and Starship hot staging.">
 <meta property="og:title" content="rocketcfd — Dalen Wagga">
-<meta property="og:image" content="https://hypnotic008.github.io/CatchSim/projects/rocketcfd/assets/images/hotstage_cutaway.jpg">
+<meta property="og:image" content="https://hypnotic008.github.io/CatchSim/projects/rocketcfd/assets/images/reentry_aoa15.jpg">
 <link rel="stylesheet" href="../../assets/css/site.css">
 </head>
 <body>
@@ -16,7 +16,7 @@
     <div class="eyebrow">CFD · In progress</div>
     <h1>rocketcfd: a compressible-flow solver</h1>
     <p class="lede">A 3-D solver aimed at Super Heavy's engines-first descent, started to replace estimated aerodynamic coefficients in my catch simulation. I directed the goals, cases and vehicle setup, and ran it on my own GPU. The code was written with Claude Code.</p>
-    <ul class="tags"><li>Python</li><li>PyTorch</li><li>NVIDIA Warp</li><li>Finite volume</li><li>k-ω SST</li><li>LES</li><li>Claude Code</li></ul>
+    <ul class="tags"><li>Python</li><li>PyTorch</li><li>NVIDIA Warp</li><li>Finite volume</li><li>k-ω SST</li><li>LES</li><li>WENO5-Z</li><li>Claude Code</li></ul>
     <div class="btns"><a class="btn primary" href="https://github.com/Hypnotic008/rocketcfd" target="_blank" rel="noopener">Source on GitHub</a></div>
   </header>
   <section>
@@ -26,6 +26,17 @@
     <p class="caption">Cutaway view. Surfaces show the gas temperature at the wall, and the plume shows how much of the gas is exhaust. The side panels show temperature and pressure through two engines.</p>
     <video controls loop muted playsinline preload="none" poster="assets/images/hotstage_stack.jpg"><source src="assets/videos/hotstage_stack.mp4" type="video/mp4"><a href="assets/videos/hotstage_stack.mp4">Download the video</a></video>
     <p class="caption">The whole stack from outside, with the exhaust pushing the oncoming air aside.</p>
+  </section>
+  <section id="reentry">
+    <h2>Booster reentry</h2>
+    <p class="muted">Slow-motion view of Super Heavy coming back engines-first at 15° angle of attack. The volume is vorticity in NASA LAVA's purple-to-gold style: vortices leave the chines and V3 grid fins and roll down the hull.</p>
+    <div class="video-portrait">
+      <video class="portrait" controls loop muted playsinline preload="none" poster="assets/images/reentry_aoa15.jpg" width="1080" height="1350">
+        <source src="assets/videos/reentry_aoa15_h015_slowmo_10s.mp4" type="video/mp4">
+        <a href="assets/videos/reentry_aoa15_h015_slowmo_10s.mp4">Download the video</a>
+      </video>
+    </div>
+    <p class="caption">12.29M-cell (h = 0.15 m) WENO5-Z + SSP-RK3 LES of Super Heavy V3 booster reentry at 15° AoA with V3 grid fins (CD = 2.675 ± 0.015), rendered in Blender Cycles OptiX (NASA LAVA vorticity style).</p>
   </section>
   <section>
     <h2>Booster descent</h2>
