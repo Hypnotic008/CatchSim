@@ -9,11 +9,21 @@
 <meta property="og:image" content="assets/images/deluge-plate-cad.png">
 <link rel="stylesheet" href="../../assets/css/site.css">
 </head>
-<body>
-<div class="wrap">
+<body class="project-body">
+<header class="site-nav">
+  <div class="nav-inner">
+    <a href="../../" class="brand">Dalen Wagga</a>
+    <nav class="links">
+      <a href="../../#projects">Work</a>
+      <a href="../../#contact">Contact</a>
+    </nav>
+    <a class="nav-cta" href="../../assets/resume/Dalen_Wagga_Resume.pdf">Résumé</a>
+  </div>
+</header>
+<div class="wrap project-page">
   <nav class="topnav"><a class="back" href="../../">&larr; Back to portfolio</a></nav>
 
-  <header>
+  <header class="project-hero">
     <div class="eyebrow">CFD · Ground Systems · In progress</div>
     <h1>Water Deluge System</h1>
     <p class="lede">A small-scale water deluge system modeled on the SpaceX Starship flame deflector. The work covers the plate design in Inventor, meshing in Ansys and a costed bill of materials for an instrumented ground test.</p>
@@ -21,8 +31,15 @@
       <li>Autodesk Inventor</li><li>Ansys Meshing</li><li>Ansys Fluent</li><li>Mesh quality</li><li>Test planning</li>
     </ul>
   </header>
+  <nav class="section-nav" aria-label="Write-up sections">
+    <a href="#plate">Plate</a>
+    <a href="#meshing">Meshing</a>
+    <a href="#quality">Quality</a>
+    <a href="#bom">BOM</a>
+    <a href="#status">Status</a>
+  </nav>
 
-  <section>
+  <section id="plate">
     <h2>Deluge plate</h2>
     <figure>
       <img src="assets/images/deluge-plate-cad.png" width="1665" height="860" alt="Stainless-steel deluge plate CAD with rings of angled orifices">
@@ -30,7 +47,7 @@
     </figure>
   </section>
 
-  <section>
+  <section id="meshing">
     <h2>Meshing: two approaches</h2>
     <p class="muted">The first mesh was polyhedral. The second is a hybrid mesh of ~1M cells, with a hex core and tetrahedral refinement at the orifice plate. Before committing to a solve, I checked it against element quality, orthogonal quality and skewness.</p>
     <div class="grid2">
@@ -45,7 +62,7 @@
     </div>
   </section>
 
-  <section>
+  <section id="quality">
     <h2>Mesh quality checks</h2>
     <p class="muted">Metric histograms for the hybrid mesh, by element type (Tet4, Hex8, Wed6, Pyr5). Skewness clusters low and both quality metrics cluster high, which is what you want before running a solve.</p>
     <figure class="strip">
@@ -62,7 +79,7 @@
     </figure>
   </section>
 
-  <section>
+  <section id="bom">
     <h2>Ground test bill of materials</h2>
     <p class="muted">The instrumented test needs a solenoid valve, a nitrogen regulator and tank, a pressurized water tank and 3/4" piping. Each line item has its vendor and cost tracked.</p>
     <figure>
@@ -71,7 +88,7 @@
     </figure>
   </section>
 
-  <section>
+  <section id="status">
     <h2>Where it stands</h2>
     <p class="muted">A later mesh started at 1.5M cells and was cut to about 500k. Compute limits held the Fluent run to 0.02 s of flow, too short for substantial results. Next is finishing the piping and tank CAD, then a live test.</p>
   </section>

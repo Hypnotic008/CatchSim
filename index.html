@@ -8,277 +8,58 @@
 <meta property="og:description" content="CFD, propulsion, and structures projects by an aerospace engineering student at UAH.">
 <meta property="og:image" content="https://hypnotic008.github.io/CatchSim/images/rocketcfd-reentry.jpg">
 <meta name="description" content="Dalen Wagga — Aerospace engineering student. CFD, propulsion, and structures work on missile aerodynamics, reentry, Super Heavy, and liquid rocket engines.">
-<style>
-  :root{
-    --bg:#EEF2F6;
-    --bg-grid: rgba(59,86,110,0.08);
-    --panel:#FFFFFF;
-    --panel-edge:#D7E0E8;
-    --ink:#16283D;
-    --ink-soft:#48586A;
-    --ink-faint:#8494A3;
-    --line:#B9C6D4;
-    --cyan:#2E76A6;
-    --cyan-soft:#E4EEF4;
-    --amber:#D9702F;
-    --amber-soft:#FBEADD;
-    --mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Consolas, "Roboto Mono", monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --maxw: 1080px;
-  }
-
-  *{ box-sizing:border-box; }
-  html{ scroll-behavior:smooth; }
-  @media (prefers-reduced-motion: reduce){
-    html{ scroll-behavior:auto; }
-    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
-  }
-
-  body{
-    margin:0;
-    background-color:var(--bg);
-    background-image:
-      repeating-linear-gradient(0deg, var(--bg-grid) 0, var(--bg-grid) 1px, transparent 1px, transparent 32px),
-      repeating-linear-gradient(90deg, var(--bg-grid) 0, var(--bg-grid) 1px, transparent 1px, transparent 32px);
-    color:var(--ink);
-    font-family:var(--sans);
-    line-height:1.55;
-    -webkit-font-smoothing:antialiased;
-  }
-
-  a{ color:var(--cyan); }
-
-  .wrap{ max-width:var(--maxw); margin:0 auto; padding:0 28px; }
-
-  /* ---------- NAV ---------- */
-  header.site-nav{
-    position:sticky; top:0; z-index:50;
-    background:rgba(238,242,246,0.88);
-    backdrop-filter:blur(6px);
-    border-bottom:1px solid var(--line);
-  }
-  .nav-inner{
-    max-width:var(--maxw); margin:0 auto; padding:14px 28px;
-    display:flex; align-items:center; justify-content:space-between; gap:16px;
-  }
-  .brand{
-    font-family:var(--mono); font-weight:700; font-size:14px; letter-spacing:0.08em;
-    color:var(--ink); text-decoration:none; display:flex; align-items:center; gap:8px;
-  }
-  .brand .tag{
-    display:inline-block; padding:2px 6px; border:1px solid var(--ink); border-radius:3px; font-size:11px;
-  }
-  nav.links{ display:flex; gap:22px; }
-  nav.links a{
-    font-family:var(--mono); font-size:12.5px; letter-spacing:0.05em; text-transform:uppercase;
-    color:var(--ink-soft); text-decoration:none; border-bottom:1px solid transparent; padding-bottom:2px;
-    margin-right:22px;
-  }
-  nav.links a:last-child{ margin-right:0; }
-  nav.links a:hover{ color:var(--cyan); border-bottom-color:var(--cyan); }
-
-  /* ---------- HERO ---------- */
-  .hero{ position:relative; overflow:hidden; padding:88px 0 64px; }
-  .hero-inner{ position:relative; z-index:2; max-width:var(--maxw); margin:0 auto; padding:0 28px; }
-  .eyebrow{
-    font-family:var(--mono); font-size:12.5px; letter-spacing:0.14em; color:var(--amber);
-    text-transform:uppercase; margin:0 0 14px;
-  }
-  .eyebrow::before{ content:"// "; color:var(--ink-faint); }
-  h1.name{
-    font-family:var(--mono); font-weight:700; font-size:clamp(38px,7vw,68px);
-    letter-spacing:0.01em; margin:0 0 10px; color:var(--ink);
-  }
-  .role-line{ font-size:19px; color:var(--ink-soft); max-width:620px; margin:0 0 30px; }
-  .role-line strong{ color:var(--ink); }
-
-  .telemetry{
-    display:flex; flex-wrap:wrap; gap:0; border:1px solid var(--line); background:var(--panel);
-    border-radius:6px; overflow:hidden; margin-bottom:34px; max-width:720px;
-  }
-  .telemetry .cell{ padding:12px 18px; border-right:1px solid var(--line); flex:1; min-width:140px; }
-  .telemetry .cell:last-child{ border-right:none; }
-  .telemetry .k{ font-family:var(--mono); font-size:10.5px; letter-spacing:0.08em; color:var(--ink-faint); text-transform:uppercase; }
-  .telemetry .v{ font-family:var(--mono); font-size:14px; color:var(--ink); margin-top:3px; }
-
-  .cta-row{ display:flex; gap:14px; flex-wrap:wrap; }
-  .btn{
-    font-family:var(--mono); font-size:13px; letter-spacing:0.04em; text-decoration:none;
-    padding:12px 20px; border-radius:5px; display:inline-block; border:1px solid var(--ink);
-    transition:transform .15s ease, background .15s ease, color .15s ease;
-  }
-  .btn-solid{ background:var(--ink); color:var(--bg); }
-  .btn-solid:hover{ background:var(--cyan); border-color:var(--cyan); transform:translateY(-1px); color:#fff; }
-  .btn-ghost{ background:transparent; color:var(--ink); }
-  .btn-ghost:hover{ background:var(--panel); transform:translateY(-1px); }
-
-  .hero-flow{ position:absolute; top:0; right:-6%; width:58%; height:100%; z-index:1; opacity:0.9; pointer-events:none; }
-  @media (max-width:820px){ .hero-flow{ display:none; } }
-
-  .streamline{ fill:none; stroke:var(--cyan); stroke-width:1.4; opacity:0.55; stroke-dasharray:6 10; animation:flowmove 5s linear infinite; }
-  .streamline.alt{ stroke:var(--amber); opacity:0.4; animation-duration:6.4s; }
-  @keyframes flowmove{ to{ stroke-dashoffset:-160; } }
-
-  /* ---------- SECTION SHELL ---------- */
-  section{ padding:64px 0; border-top:1px solid var(--line); }
-  .sec-head{ display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:34px; flex-wrap:wrap; }
-  .sec-tag{ font-family:var(--mono); font-size:12px; color:var(--ink-faint); letter-spacing:0.1em; }
-  h2.sec-title{ font-family:var(--mono); font-size:26px; margin:4px 0 0; letter-spacing:0.01em; }
-
-  /* ---------- ABOUT ---------- */
-  .about-grid{ display:grid; grid-template-columns:1.3fr 1fr; gap:40px; }
-  @media (max-width:760px){ .about-grid{ grid-template-columns:1fr; } }
-  .about-grid p{ color:var(--ink-soft); font-size:16px; }
-  .fact-panel{ background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:20px 22px; }
-  .fact-panel h3{ font-family:var(--mono); font-size:12.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-faint); margin:0 0 14px; }
-  .fact-row{ display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px dashed var(--line); font-size:14px; }
-  .fact-row:last-child{ border-bottom:none; }
-  .fact-row .k{ color:var(--ink-soft); }
-  .fact-row .v{ font-family:var(--mono); text-align:right; color:var(--ink); }
-
-  /* ---------- PROJECTS ---------- */
-  .proj{
-    background:var(--panel); border:1px solid var(--line); border-radius:8px; margin-bottom:16px;
-    overflow:hidden;
-  }
-  .proj summary{
-    list-style:none; cursor:pointer; padding:20px 22px; display:flex; align-items:center; gap:18px;
-  }
-  .proj summary::-webkit-details-marker{ display:none; }
-  .proj-code{
-    font-family:var(--mono); font-size:12px; color:var(--cyan); border:1px solid var(--cyan);
-    border-radius:4px; padding:2px 7px; flex-shrink:0;
-  }
-  .proj-icon{ width:40px; height:40px; flex-shrink:0; }
-  .proj-head-text{ flex:1; min-width:0; }
-  .proj-title{ font-size:17px; font-weight:600; color:var(--ink); margin:0; }
-  .proj-sub{ font-size:13.5px; color:var(--ink-soft); margin:3px 0 0; }
-  .proj-status{
-    font-family:var(--mono); font-size:10.5px; letter-spacing:0.06em; text-transform:uppercase;
-    padding:4px 9px; border-radius:20px; white-space:nowrap; flex-shrink:0;
-  }
-  .status-active{ background:var(--amber-soft); color:var(--amber); }
-  .status-done{ background:var(--cyan-soft); color:var(--cyan); }
-  .chev{ width:16px; height:16px; flex-shrink:0; color:var(--ink-faint); transition:transform .2s ease; }
-  .proj[open] .chev{ transform:rotate(180deg); }
-
-  .proj-body{ padding:0 22px 26px 22px; border-top:1px solid var(--line); }
-  .proj-body-inner{ padding-top:20px; display:grid; grid-template-columns:1fr 1fr; gap:26px; }
-  @media (max-width:700px){ .proj-body-inner{ grid-template-columns:1fr; } }
-  .proj-body h4{ font-family:var(--mono); font-size:11.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-faint); margin:0 0 8px; }
-  .proj-body p{ font-size:14.5px; color:var(--ink-soft); margin:0 0 14px; }
-  .proj-body ul{ margin:0 0 14px; padding-left:18px; font-size:14.5px; color:var(--ink-soft); }
-  .proj-body li{ margin-bottom:6px; }
-  .tool-pills{ display:flex; flex-wrap:wrap; gap:6px; }
-  .pill{ font-family:var(--mono); font-size:11px; background:var(--bg); border:1px solid var(--line); border-radius:4px; padding:3px 8px; color:var(--ink-soft); }
-  .proj-link{ font-family:var(--mono); font-size:12.5px; display:inline-block; margin-top:4px; }
-
-  .proj-gallery-block{ grid-column:1/-1; }
-  .proj-gallery{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
-  .proj-gallery a{ display:block; border:1px solid var(--line); border-radius:6px; overflow:hidden; background:var(--bg); aspect-ratio:4/3; }
-  .proj-gallery img{ width:100%; height:100%; object-fit:contain; display:block; }
-  .proj-gallery.trio{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
-  @media (max-width:600px){
-    .proj-gallery.trio{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
-    .proj-gallery.trio a:last-child{ grid-column:1 / -1; width:calc((100% - 10px) / 2); justify-self:center; }
-  }
-
-  /* ---------- SYSTEMS / SKILLS ---------- */
-  .sys-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
-  @media (max-width:700px){ .sys-grid{ grid-template-columns:1fr; } }
-  .sys-card{ background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:20px 22px; }
-  .sys-card h3{ font-family:var(--mono); font-size:13px; letter-spacing:0.05em; color:var(--cyan); margin:0 0 12px; text-transform:uppercase; }
-  .sys-card ul{ margin:0; padding:0; list-style:none; }
-  .sys-card li{ font-size:14.5px; color:var(--ink-soft); padding:6px 0; border-bottom:1px dashed var(--line); }
-  .sys-card li:last-child{ border-bottom:none; }
-
-  /* ---------- CONTACT ---------- */
-  .contact-row{ display:flex; gap:14px; flex-wrap:wrap; }
-  .contact-card{
-    flex:1; min-width:200px; background:var(--panel); border:1px solid var(--line); border-radius:8px;
-    padding:20px; display:flex; align-items:center; gap:14px; text-decoration:none; color:var(--ink);
-    transition:transform .15s ease, border-color .15s ease;
-  }
-  .contact-card:hover{ transform:translateY(-2px); border-color:var(--cyan); }
-  .contact-card .icon{ width:22px; height:22px; color:var(--cyan); flex-shrink:0; }
-  .contact-card .label{ font-family:var(--mono); font-size:11px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.06em; }
-  .contact-card .value{ font-size:14.5px; margin-top:2px; word-break:break-word; }
-
-  footer{ padding:34px 0 50px; text-align:center; }
-  footer p{ font-family:var(--mono); font-size:11.5px; color:var(--ink-faint); }
-
-  @media (max-width:600px){
-    .nav-inner{ flex-wrap:wrap; gap:8px; }
-    nav.links{ gap:0; }
-    nav.links a{ margin-right:14px; }
-    .proj summary{ flex-wrap:wrap; gap:10px 12px; }
-    .proj-icon{ display:none; }
-    .proj-head-text{ flex-basis:100%; order:2; }
-    .chev{ margin-left:auto; }
-  }
-
-  :focus-visible{ outline:2px solid var(--amber); outline-offset:2px; }
-</style>
+<link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
 
-<header class="site-nav">
+<a class="skip-link" href="#about">Skip to content</a>
+
+<header class="site-nav" id="site-nav">
   <div class="nav-inner">
-    <a href="#top" class="brand"><span class="tag">DW</span> DALEN WAGGA</a>
-    <nav class="links">
-      <a href="#about">Overview</a>
-      <a href="#projects">Projects</a>
+    <a href="#top" class="brand">Dalen Wagga</a>
+    <nav class="links" aria-label="Primary">
+      <a href="#about">About</a>
+      <a href="#projects">Work</a>
       <a href="#systems">Systems</a>
       <a href="#contact">Contact</a>
     </nav>
+    <a class="nav-cta" href="assets/resume/Dalen_Wagga_Resume.pdf">Résumé</a>
   </div>
 </header>
 
-<div id="top" class="hero">
-  <svg class="hero-flow" viewBox="0 0 500 600" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-    <path class="streamline" d="M -20 120 C 150 100, 250 140, 520 90" />
-    <path class="streamline alt" d="M -20 200 C 150 190, 260 230, 520 190" />
-    <path class="streamline" d="M -20 280 C 160 260, 240 300, 520 280" />
-    <path class="streamline alt" d="M -20 360 C 150 380, 260 340, 520 370" />
-    <path class="streamline" d="M -20 440 C 160 430, 250 470, 520 460" />
-    <path d="M 210 190 L 340 230 L 340 340 L 250 430 L 210 430 L 210 340 L 170 230 Z" fill="none" stroke="#16283D" stroke-width="1.6" opacity="0.55"/>
-    <line x1="170" y1="470" x2="380" y2="470" stroke="#8494A3" stroke-width="1" opacity="0.6"/>
-    <line x1="170" y1="465" x2="170" y2="475" stroke="#8494A3" stroke-width="1" opacity="0.6"/>
-    <line x1="380" y1="465" x2="380" y2="475" stroke="#8494A3" stroke-width="1" opacity="0.6"/>
-  </svg>
-  <div class="hero-inner">
-    <p class="eyebrow">Aerospace Engineering — CFD / Propulsion / Structures</p>
-    <h1 class="name">DALEN WAGGA</h1>
-    <p class="role-line">I model, simulate, and build the hardware that gets vehicles through the air — from <strong>missile aerodynamics</strong> and reentry CFD at my internship to a <strong>GPU flow solver</strong> and a <strong>Super Heavy catch simulation</strong> of my own.</p>
-
-    <div class="telemetry">
-      <div class="cell"><div class="k">Role</div><div class="v">CFD Intern, McLaurin Aerospace</div></div>
-      <div class="cell"><div class="k">School</div><div class="v">UAH — Aerospace Eng.</div></div>
-      <div class="cell"><div class="k">GPA</div><div class="v">3.5</div></div>
-      <div class="cell"><div class="k">Based in</div><div class="v">Huntsville, AL</div></div>
-    </div>
-
-    <div class="cta-row">
-      <a href="#projects" class="btn btn-solid">View Projects</a>
-      <a href="assets/resume/Dalen_Wagga_Resume.pdf" class="btn btn-ghost">Download Résumé</a>
-      <a href="#contact" class="btn btn-ghost">Contact</a>
+<section id="top" class="hero">
+  <div class="hero-media">
+    <img src="assets/img/falcon9-crs9.jpg" alt="Falcon 9 CRS-9 launch and landing, long exposure">
+  </div>
+  <div class="hero-copy">
+    <p class="eyebrow">Aerospace engineering · CFD / propulsion / structures</p>
+    <h1>Dalen Wagga</h1>
+    <p class="hero-lede">I model, simulate, and build the hardware that gets vehicles through the air — from missile aerodynamics and reentry CFD to a GPU flow solver and a Super Heavy catch simulation.</p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn-rect">View Work →</a>
+      <a href="assets/resume/Dalen_Wagga_Resume.pdf" class="text-link">Download Résumé</a>
     </div>
   </div>
-</div>
+  <p class="hero-credit">Falcon 9 CRS-9 · SpaceX · public domain</p>
+</section>
 
-<section id="about">
+<section id="about" class="block">
   <div class="wrap">
-    <div class="sec-head">
-      <div><div class="sec-tag">01 — OVERVIEW</div><h2 class="sec-title">About</h2></div>
+    <p class="sec-kicker">Profile</p>
+    <h2 class="sec-title">About</h2>
+    <div class="facts-strip">
+      <div><span class="k">Role</span><span class="v">CFD Intern, McLaurin Aerospace</span></div>
+      <div><span class="k">School</span><span class="v">UAH — Aerospace Eng.</span></div>
+      <div><span class="k">GPA</span><span class="v">3.5</span></div>
+      <div><span class="k">Based in</span><span class="v">Huntsville, AL</span></div>
     </div>
     <div class="about-grid">
-      <div>
+      <div class="about-copy">
         <p>I'm an aerospace engineering student with junior standing by credits at the University of Alabama in Huntsville, currently interning as a CFD engineer at McLaurin Aerospace, where I work on reentry CFD in NASA's FUN3D and helped build an aerodynamic database for the AIM-120 missile.</p>
         <p>Outside of work, I run my own projects: a GPU flow solver for Super Heavy aerodynamics, a simulation of the booster's return and tower catch, a water deluge system modeled on SpaceX's Starship flame deflector, a CFD/FSI study of the Starship forward flap, and propulsion work with my school's rocketry club, where I'm helping develop a liquid kerosene engine. I like projects that force me to go from CAD, to simulation, to something I can actually test.</p>
         <p>I'm looking for a spring/summer 2027 internship where I can keep working at that intersection of CFD, propulsion, and hardware — companies like SpaceX and Blue Origin are at the top of my list.</p>
       </div>
-      <div class="fact-panel">
-        <h3>Quick Facts</h3>
+      <div class="fact-list">
         <div class="fact-row"><span class="k">Location</span><span class="v">Huntsville, AL</span></div>
         <div class="fact-row"><span class="k">Program</span><span class="v">B.S. Aerospace Eng.</span></div>
         <div class="fact-row"><span class="k">Standing</span><span class="v">Junior (by credits)</span></div>
@@ -289,31 +70,124 @@
         <div class="fact-row"><span class="k">GitHub</span><span class="v">Hypnotic008</span></div>
       </div>
     </div>
+    <figure class="about-photo">
+      <img src="assets/img/starship-ift6-iss.jpg" alt="Starship Flight 6 launch plume seen from the International Space Station over the Gulf Coast">
+      <figcaption>
+        Starship and Super Heavy, seen from orbit. The launch plume from Flight 6, photographed from the International Space Station.
+        <span class="credit">NASA / Don Pettit · public domain</span>
+      </figcaption>
+    </figure>
   </div>
 </section>
 
-<section id="projects">
+<section id="projects" class="block">
   <div class="wrap">
-    <div class="sec-head">
-      <div><div class="sec-tag">02 — PROJECT LOG</div><h2 class="sec-title">Projects</h2></div>
-      <div class="sec-tag">Click a project to expand</div>
-    </div>
+    <p class="sec-kicker">Selected work</p>
+    <h2 class="sec-title">Projects</h2>
 
-    <!-- P-01 -->
-    <details class="proj">
-      <summary>
-        <span class="proj-code">P-01</span>
-        <svg class="proj-icon" viewBox="0 0 40 40" fill="none"><path d="M6 20h9l3-8 4 16 3-8h9" stroke="#2E76A6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <div class="proj-head-text">
-          <p class="proj-title">CFD Internship — McLaurin Aerospace</p>
-          <p class="proj-sub">Reentry CFD in NASA FUN3D, AIM-120 aerodynamic database — May 2026 – Present</p>
+    <div class="showcase">
+      <article class="show-item">
+        <div class="show-head">
+          <h3 class="show-name"><a href="projects/rocketcfd/">rocketcfd</a></h3>
+          <p class="show-sub">Compressible GPU solver for Super Heavy descent</p>
         </div>
-        <span class="proj-status status-active">Active</span>
-        <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </summary>
-      <div class="proj-body">
-        <div class="proj-body-inner">
-          <div>
+        <a class="tile" id="cfd-tile" href="projects/rocketcfd/#reentry">
+          <img id="cfd-tile-img" src="images/rocketcfd-reentry.jpg" alt="Super Heavy V3 booster reentry at 15° angle of attack, vorticity in NASA LAVA style">
+        </a>
+        <div class="switcher" role="group" aria-label="rocketcfd visuals">
+          <button type="button" data-src="images/rocketcfd-reentry.jpg" data-alt="Super Heavy V3 booster reentry at 15° angle of attack, vorticity in NASA LAVA style" data-href="projects/rocketcfd/#reentry" aria-pressed="true">Reentry</button>
+          <button type="button" data-src="images/rocketcfd-schlieren-dark.jpg" data-alt="Schlieren view of Super Heavy descent: bow shock ahead of the engines and unsteady flow along the hull" data-href="projects/rocketcfd/#descent" aria-pressed="false">Schlieren</button>
+          <button type="button" data-src="images/rocketcfd-surface-cp-dark.jpg" data-alt="Super Heavy V3 surface pressure: high pressure at the engine bay, lower pressure toward the forward dome" data-href="projects/rocketcfd/#reentry" aria-pressed="false">Surface Cp</button>
+        </div>
+        <p class="show-caption">A 3-D compressible-flow solver aimed at Super Heavy's engines-first descent, started to replace estimated aerodynamic coefficients in my catch simulation.</p>
+        <p class="tool-line">Python · PyTorch · NVIDIA Warp · LES</p>
+        <div class="show-links">
+          <a href="projects/rocketcfd/">Write-up →</a>
+          <a href="https://github.com/Hypnotic008/rocketcfd" target="_blank" rel="noopener">GitHub →</a>
+        </div>
+        <details class="notes">
+          <summary>Technical notes</summary>
+          <div class="notes-body">
+            <h4>Overview</h4>
+            <p>A 3-D compressible-flow solver aimed at Super Heavy's engines-first descent, started to replace estimated aerodynamic coefficients in my catch simulation. I directed the goals, cases, and vehicle setup; the code was written with Claude Code.</p>
+            <h4>What it does</h4>
+            <ul>
+              <li>Solves the Euler and Navier-Stokes equations by finite volume on a Cartesian grid, with the vehicle immersed in it, so no body-fitted mesh is needed</li>
+              <li>Runs on CPU or NVIDIA GPU, with k-ω SST and large-eddy turbulence options, local grid refinement, and a desktop app for setting up and watching runs</li>
+              <li>Covers booster reentry and descent, engine plumes, and hot staging between Starship and Super Heavy</li>
+              <li>Includes an engineering-level Starship reentry model from orbit, with heating, tile temperatures, and guidance to a target point</li>
+            </ul>
+            <h4>Tools</h4>
+            <p>Python, PyTorch, NVIDIA Warp, Blender, Claude Code, ParaView</p>
+            <h4>Checks against known solutions</h4>
+            <ul><li>Sod shock tube: 0.16% mean density error</li><li>Mach 4 cylinder: stagnation pressure within 1% of theory, shock standoff about 7% high</li><li>Turbulent flat plate: skin friction about 6% below the reference</li></ul>
+            <h4>Known limits</h4>
+            <p>Vehicle dimensions are estimates from photos, wake pressures are unreliable without viscous effects, and the grid-fin model has not been compared with wind-tunnel data yet.</p>
+            <p><a class="proj-link" href="https://github.com/Hypnotic008/rocketcfd" target="_blank" rel="noopener">github.com/Hypnotic008/rocketcfd →</a><br>
+            <a class="proj-link" href="projects/rocketcfd/">Full write-up and videos →</a></p>
+            <h4>Gallery</h4>
+            <div class="proj-gallery">
+              <a href="projects/rocketcfd/#reentry"><img src="images/rocketcfd-reentry.jpg" alt="Super Heavy V3 booster reentry at 15° angle of attack, vorticity in NASA LAVA style" loading="lazy"></a>
+              <a href="projects/rocketcfd/#descent"><img src="images/rocketcfd-schlieren.jpg" alt="Schlieren view of Super Heavy descent: bow shock ahead of the engines and unsteady flow along the hull" loading="lazy"></a>
+              <a href="projects/rocketcfd/#reentry"><img src="images/rocketcfd-surface-cp.jpg" alt="Super Heavy V3 surface pressure: high pressure at the engine bay, lower pressure toward the forward dome" loading="lazy"></a>
+            </div>
+          </div>
+        </details>
+      </article>
+
+      <article class="show-item">
+        <div class="show-head">
+          <h3 class="show-name"><a href="projects/catchsim/">CatchSim</a></h3>
+          <p class="show-sub">Super Heavy return and tower catch</p>
+        </div>
+        <a class="tile" href="projects/catchsim/">
+          <img src="projects/catchsim/assets/images/poster_catch.jpg" alt="CatchSim 3-D render of Super Heavy on final approach to the tower" loading="lazy">
+        </a>
+        <p class="show-caption">A 6-DOF quaternion simulation from hot-stage separation to the chopstick catch, with 101 of 101 Monte Carlo cases caught.</p>
+        <p class="tool-line">Python · Quaternions · Monte Carlo · Three.js</p>
+        <div class="show-links">
+          <a href="projects/catchsim/">Write-up →</a>
+          <a href="https://github.com/Hypnotic008/CatchSim" target="_blank" rel="noopener">GitHub →</a>
+        </div>
+        <details class="notes">
+          <summary>Technical notes</summary>
+          <div class="notes-body">
+            <h4>Overview</h4>
+            <p>A Python simulation of a Super Heavy V3 booster from hot-stage separation to the tower catch, with orientation tracked in quaternions. I set the concept, vehicle data, and test profiles, using timing data I took from flight livestreams, and built it with an AI coding assistant.</p>
+            <h4>What it does</h4>
+            <ul>
+              <li>Flies the flip, boostback, coast, grid-fin entry, and landing burn under closed-loop guidance</li>
+              <li>Estimates thrust and mass flow in flight, steers with grid fins, and corrects for wind</li>
+              <li>Tests robustness by varying thrust, mass, drag, air density, wind, separation state, and engine failures</li>
+            </ul>
+            <h4>Result</h4>
+            <p>101 of 101 Monte Carlo cases caught, including all 26 with engine failures. The original guidance caught 1 of 41. Median lateral error is 0.16 m against a 1 m limit.</p>
+            <p><a class="proj-link" href="https://github.com/Hypnotic008/CatchSim" target="_blank" rel="noopener">github.com/Hypnotic008/CatchSim →</a><br>
+            <a class="proj-link" href="projects/catchsim/">Full write-up, videos, and 3-D viewer →</a></p>
+            <h4>Gallery</h4>
+            <div class="proj-gallery">
+              <a href="images/catchsim-mission.jpg" target="_blank"><img src="images/catchsim-mission.jpg" alt="Mission overview: trajectory, time histories, and catch scorecard" loading="lazy"></a>
+              <a href="images/catchsim-landing.jpg" target="_blank"><img src="images/catchsim-landing.jpg" alt="Landing burn detail" loading="lazy"></a>
+              <a href="images/catchsim-monte-carlo.jpg" target="_blank"><img src="images/catchsim-monte-carlo.jpg" alt="Monte Carlo results: 101 of 101 caught" loading="lazy"></a>
+            </div>
+          </div>
+        </details>
+      </article>
+
+      <article class="show-item">
+        <div class="show-head">
+          <h3 class="show-name">McLaurin Aerospace</h3>
+          <p class="show-sub">CFD internship · FUN3D reentry and AIM-120</p>
+        </div>
+        <div class="tile tile-mark">
+          <span>Internship · May 2026 – Present</span>
+          <strong>FUN3D<br>reentry CFD</strong>
+        </div>
+        <p class="show-caption">Reentry CFD in NASA FUN3D, plus an AIM-120 aerodynamic database built from inviscid and viscous sweeps.</p>
+        <p class="tool-line">FUN3D · Cart3D · Loci/CHEM · HPC</p>
+        <details class="notes">
+          <summary>Technical notes</summary>
+          <div class="notes-body">
             <h4>Overview</h4>
             <p>I currently use NASA's FUN3D to study atmospheric reentry on a simplified capsule model. Over the summer I worked with several other interns on an aerodynamic coefficient database for the AIM-120 missile, each of us covering a Mach region.</p>
             <h4>What I do</h4>
@@ -324,373 +198,214 @@
               <li>Ran viscous simulations in Loci/CHEM to check the inviscid results, owning the pipeline from mesh generation (AFLR3, gridmerge) through post-processing, including tuning boundary-layer wall spacing for y+ &lt; 1</li>
               <li>Debugged HPC cluster issues — PBS/qsub job submission, environment conflicts, and aeroballistic coordinate-frame conversions</li>
             </ul>
-          </div>
-          <div>
             <h4>Tools</h4>
-            <div class="tool-pills">
-              <span class="pill">FUN3D</span><span class="pill">Cart3D</span><span class="pill">Loci/CHEM</span><span class="pill">AFLR3</span>
-              <span class="pill">gridmerge</span><span class="pill">Python</span><span class="pill">NumPy</span><span class="pill">PBS/qsub</span>
-            </div>
-            <h4 style="margin-top:18px;">Status</h4>
+            <p>FUN3D, Cart3D, Loci/CHEM, AFLR3, gridmerge, Python, NumPy, PBS/qsub</p>
+            <h4>Status</h4>
             <p>Ongoing. Reentry is the current assignment, following the AIM-120 inviscid and viscous sweeps.</p>
           </div>
-        </div>
-      </div>
-    </details>
+        </details>
+      </article>
+    </div>
 
-    <!-- P-02 -->
-    <details class="proj">
-      <summary>
-        <span class="proj-code">P-02</span>
-        <svg class="proj-icon" viewBox="0 0 40 40" fill="none"><path d="M6 12c8-4 12 4 28 0M6 20c5-2 7-1 9 0M25 20c3 1 5 1 9 0M6 28c8 4 12-4 28 0" stroke="#2E76A6" stroke-width="1.6" stroke-linecap="round"/><circle cx="20" cy="20" r="4" stroke="#D9702F" stroke-width="1.6"/></svg>
-        <div class="proj-head-text">
-          <p class="proj-title">rocketcfd — Compressible CFD Solver</p>
-          <p class="proj-sub">Personal project — GPU flow solver, open source on GitHub</p>
-        </div>
-        <span class="proj-status status-active">Active</span>
-        <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </summary>
-      <div class="proj-body">
-        <div class="proj-body-inner">
-          <div>
-            <h4>Overview</h4>
-            <p>A 3-D compressible-flow solver aimed at Super Heavy's engines-first descent, started to replace estimated aerodynamic coefficients in my catch simulation. I directed the goals, cases, and vehicle setup; the code was written with Claude Code.</p>
-            <h4>What it does</h4>
-            <ul>
-              <li>Solves the Euler and Navier-Stokes equations by finite volume on a Cartesian grid, with the vehicle immersed in it, so no body-fitted mesh is needed</li>
-              <li>Runs on CPU or NVIDIA GPU, with k-ω SST and large-eddy turbulence options, local grid refinement, and a desktop app for setting up and watching runs</li>
-              <li>Covers booster reentry and descent, engine plumes, and hot staging between Starship and Super Heavy</li>
-              <li>Includes an engineering-level Starship reentry model from orbit, with heating, tile temperatures, and guidance to a target point</li>
-            </ul>
+    <div class="more-block">
+      <p class="sec-kicker">More work</p>
+      <h2 class="sec-title">Hardware and analysis</h2>
+      <div class="showcase">
+        <article class="show-item">
+          <div class="show-head">
+            <h3 class="show-name"><a href="projects/airliner/">Narrow-Body Airliner</a></h3>
+            <p class="show-sub">Wing design · 117.5 ft span, cruise L/D about 26</p>
           </div>
-          <div>
-            <h4>Tools</h4>
-            <div class="tool-pills"><span class="pill">Python</span><span class="pill">PyTorch</span><span class="pill">NVIDIA Warp</span><span class="pill">Blender</span><span class="pill">Claude Code</span><span class="pill">ParaView</span></div>
-            <h4 style="margin-top:18px;">Checks against known solutions</h4>
-            <ul><li>Sod shock tube: 0.16% mean density error</li><li>Mach 4 cylinder: stagnation pressure within 1% of theory, shock standoff about 7% high</li><li>Turbulent flat plate: skin friction about 6% below the reference</li></ul>
-            <h4 style="margin-top:18px;">Known limits</h4>
-            <p>Vehicle dimensions are estimates from photos, wake pressures are unreliable without viscous effects, and the grid-fin model has not been compared with wind-tunnel data yet.</p>
-            <h4 style="margin-top:18px;">Link</h4>
-            <a class="proj-link" href="https://github.com/Hypnotic008/rocketcfd" target="_blank" rel="noopener">github.com/Hypnotic008/rocketcfd →</a><br>
-            <a class="proj-link" href="projects/rocketcfd/">Full write-up and videos →</a>
-          </div>
-          <div class="proj-gallery-block">
-            <h4>Gallery</h4>
-            <div class="proj-gallery trio">
-              <a href="projects/rocketcfd/#reentry"><img src="images/rocketcfd-reentry.jpg" alt="Super Heavy V3 booster reentry at 15° angle of attack, vorticity in NASA LAVA style" title="Super Heavy V3 booster reentry at 15° angle of attack, vorticity in NASA LAVA style" loading="lazy"></a>
-              <a href="projects/rocketcfd/#descent"><img src="images/rocketcfd-schlieren.jpg" alt="Schlieren view of Super Heavy descent: bow shock ahead of the engines and unsteady flow along the hull" title="Schlieren view of Super Heavy descent: bow shock ahead of the engines and unsteady flow along the hull" loading="lazy"></a>
-              <a href="projects/rocketcfd/#reentry"><img src="images/rocketcfd-surface-cp.jpg" alt="Super Heavy V3 surface pressure: high pressure at the engine bay, lower pressure toward the forward dome" title="Super Heavy V3 surface pressure: high pressure at the engine bay, lower pressure toward the forward dome" loading="lazy"></a>
+          <a class="tile contain" href="projects/airliner/">
+            <img src="images/airliner-ld-dark.jpg" alt="L/D against airspeed at cruise and holding altitude." loading="lazy">
+          </a>
+          <p class="show-caption">Wing aerodynamics for a Denver–Huntsville airliner: 117.5 ft span, 16° sweep, cruise L/D about 26.</p>
+          <p class="tool-line">XFLR5 · Excel</p>
+          <div class="show-links"><a href="projects/airliner/">Write-up →</a></div>
+          <details class="notes">
+            <summary>Technical notes</summary>
+            <div class="notes-body">
+              <h4>Overview</h4>
+              <p>My team designed a narrow-body airliner for a Denver–Huntsville round trip starting from only a few given parameters. I was the wing aerodynamics engineer.</p>
+              <h4>How we did it</h4>
+              <ul>
+                <li>Chose the key design parameters (wingspan, planform area, cruise at Mach 0.79 and 36,000 ft) from research and engineering judgment, because most of the calculations depend on each other</li>
+                <li>Used those values to size a 16° sweep, choose a 12% thick supercritical airfoil, and find lift and drag, for an estimated cruise L/D of about 26 (wing and fuselage only)</li>
+                <li>Checked whether the results called for a longer or shorter wing, then cycled through Excel and XFLR5 until the design converged on a 117.5 ft span</li>
+              </ul>
+              <h4>What I took from it</h4>
+              <p>With few givens and coupled equations, you have to commit to a reasonable first guess, carry it through the whole design, and let the results correct it.</p>
             </div>
-          </div>
-        </div>
-      </div>
-    </details>
+          </details>
+        </article>
 
-    <!-- P-03 -->
-    <details class="proj">
-      <summary>
-        <span class="proj-code">P-03</span>
-        <svg class="proj-icon" viewBox="0 0 40 40" fill="none"><path d="M17 8h6v20h-6z" stroke="#2E76A6" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 14h9M25 14h9M6 10v26M34 10v26" stroke="#D9702F" stroke-width="1.6" stroke-linecap="round"/></svg>
-        <div class="proj-head-text">
-          <p class="proj-title">CatchSim — Super Heavy Return and Tower Catch</p>
-          <p class="proj-sub">Personal project — 6-DOF quaternion simulation, open source on GitHub</p>
-        </div>
-        <span class="proj-status status-done">Working</span>
-        <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </summary>
-      <div class="proj-body">
-        <div class="proj-body-inner">
-          <div>
-            <h4>Overview</h4>
-            <p>A Python simulation of a Super Heavy V3 booster from hot-stage separation to the tower catch, with orientation tracked in quaternions. I set the concept, vehicle data, and test profiles, using timing data I took from flight livestreams, and built it with an AI coding assistant.</p>
-            <h4>What it does</h4>
-            <ul>
-              <li>Flies the flip, boostback, coast, grid-fin entry, and landing burn under closed-loop guidance</li>
-              <li>Estimates thrust and mass flow in flight, steers with grid fins, and corrects for wind</li>
-              <li>Tests robustness by varying thrust, mass, drag, air density, wind, separation state, and engine failures</li>
-            </ul>
+        <article class="show-item">
+          <div class="show-head">
+            <h3 class="show-name"><a href="projects/water-deluge/">Water Deluge System</a></h3>
+            <p class="show-sub">Starship flame-deflector plate, CAD to test rig</p>
           </div>
-          <div>
-            <h4>Tools</h4>
-            <div class="tool-pills"><span class="pill">Python</span><span class="pill">NumPy</span><span class="pill">Quaternions</span><span class="pill">Monte Carlo</span><span class="pill">Three.js</span></div>
-            <h4 style="margin-top:18px;">Result</h4>
-            <p>101 of 101 Monte Carlo cases caught, including all 26 with engine failures. The original guidance caught 1 of 41. Median lateral error is 0.16 m against a 1 m limit.</p>
-            <h4 style="margin-top:18px;">Links</h4>
-            <a class="proj-link" href="https://github.com/Hypnotic008/CatchSim" target="_blank" rel="noopener">github.com/Hypnotic008/CatchSim →</a><br>
-            <a class="proj-link" href="projects/catchsim/">Full write-up, videos, and 3-D viewer →</a>
-          </div>
-          <div class="proj-gallery-block">
-            <h4>Gallery</h4>
-            <div class="proj-gallery">
-              <a href="images/catchsim-mission.jpg" target="_blank"><img src="images/catchsim-mission.jpg" alt="Mission overview: trajectory, time histories, and catch scorecard" title="Mission overview: trajectory, time histories, and catch scorecard" loading="lazy"></a>
-              <a href="images/catchsim-landing.jpg" target="_blank"><img src="images/catchsim-landing.jpg" alt="Landing burn detail" title="Landing burn detail" loading="lazy"></a>
-              <a href="images/catchsim-monte-carlo.jpg" target="_blank"><img src="images/catchsim-monte-carlo.jpg" alt="Monte Carlo results: 101 of 101 caught" title="Monte Carlo results: 101 of 101 caught" loading="lazy"></a>
+          <a class="tile" href="projects/water-deluge/">
+            <img src="images/deluge-plate-cad.png" alt="CAD model of the deluge plate with roughly 100 angled orifices" loading="lazy">
+          </a>
+          <p class="show-caption">A small-scale deluge plate modeled on the Starship flame deflector, with CAD, mesh checks, and a test-rig BOM.</p>
+          <p class="tool-line">Inventor · Fluent</p>
+          <div class="show-links"><a href="projects/water-deluge/">Write-up →</a></div>
+          <details class="notes">
+            <summary>Technical notes</summary>
+            <div class="notes-body">
+              <h4>Overview</h4>
+              <p>A small-scale water deluge system inspired by SpaceX's Starship flame deflector — built to see, at a much smaller scale, how an angled-orifice plate breaks up and redirects flow from a rocket motor.</p>
+              <h4>What I built</h4>
+              <ul>
+                <li>Modeled a stainless-steel deluge plate in Inventor with roughly 100 orifices, angled from 0° to 30°, to shape how the plate redirects flow</li>
+                <li>Sourced a full bill of materials for a first-generation, instrumented test rig (stainless plate, NPT fittings, nitrogen pressure system, solenoid valve)</li>
+                <li>Meshed the flow domain in Ansys Fluent at 1.5M cells, later cut to about 500k, and ran a mesh-quality pass — element quality, orthogonal quality, and skewness — to check the mesh before committing to a full simulation</li>
+              </ul>
+              <h4>Status</h4>
+              <p>CAD, BOM, and mesh-quality checks are done. Compute limits held the Fluent run to 0.02 s of flow, too short for substantial results, so the next steps are finishing the piping and tank CAD and running a live test.</p>
+              <h4>Gallery</h4>
+              <div class="proj-gallery">
+                <a href="images/deluge-plate-cad.png" target="_blank"><img src="images/deluge-plate-cad.png" alt="CAD model of the deluge plate with roughly 100 angled orifices" loading="lazy"></a>
+                <a href="images/deluge-mesh-domain.png" target="_blank"><img src="images/deluge-mesh-domain.png" alt="Fluent volume mesh of the deluge flow domain" loading="lazy"></a>
+                <a href="images/deluge-mesh-quality-1.png" target="_blank"><img src="images/deluge-mesh-quality-1.png" alt="Mesh element-metrics histogram, pass 1" loading="lazy"></a>
+                <a href="images/deluge-mesh-quality-2.png" target="_blank"><img src="images/deluge-mesh-quality-2.png" alt="Mesh element-metrics histogram, pass 2" loading="lazy"></a>
+                <a href="images/deluge-mesh-quality-3.png" target="_blank"><img src="images/deluge-mesh-quality-3.png" alt="Mesh element-metrics histogram, pass 3" loading="lazy"></a>
+                <a href="images/deluge-bom.png" target="_blank"><img src="images/deluge-bom.png" alt="Bill of materials for the water deluge test rig" loading="lazy"></a>
+              </div>
             </div>
-          </div>
-        </div>
-      </div>
-    </details>
+          </details>
+        </article>
 
-    <!-- P-04 -->
-    <details class="proj">
-      <summary>
-        <span class="proj-code">P-04</span>
-        <svg class="proj-icon" viewBox="0 0 40 40" fill="none"><path d="M20 5c1.600 0 2.400 2 2.400 5v5l12 8v3l-12-4v7l4 3v2.500L20 33l-6.400 1.500V32l4-3v-7l-12 4v-3l12-8v-5c0-3 .8-5 2.400-5z" stroke="#2E76A6" stroke-width="1.6" stroke-linejoin="round"/></svg>
-        <div class="proj-head-text">
-          <p class="proj-title">Narrow-Body Airliner Design — Aero/Astro Final Project</p>
-          <p class="proj-sub">Team project — Wing Aerodynamics Engineer, Fall 2026</p>
-        </div>
-        <span class="proj-status status-done">Complete</span>
-        <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </summary>
-      <div class="proj-body">
-        <div class="proj-body-inner">
-          <div>
-            <h4>Overview</h4>
-            <p>My team designed a narrow-body airliner for a Denver–Huntsville round trip starting from only a few given parameters. I was the wing aerodynamics engineer.</p>
-            <h4>How we did it</h4>
-            <ul>
-              <li>Chose the key design parameters (wingspan, planform area, cruise at Mach 0.79 and 36,000 ft) from research and engineering judgment, because most of the calculations depend on each other</li>
-              <li>Used those values to size a 16° sweep, choose a 12% thick supercritical airfoil, and find lift and drag, for an estimated cruise L/D of about 26 (wing and fuselage only)</li>
-              <li>Checked whether the results called for a longer or shorter wing, then cycled through Excel and XFLR5 until the design converged on a 117.5 ft span</li>
-            </ul>
+        <article class="show-item">
+          <div class="show-head">
+            <h3 class="show-name"><a href="projects/forward-flap/">Starship Forward Flap</a></h3>
+            <p class="show-sub">Mach 2–2.5 CFD and one-way FSI</p>
           </div>
-          <div>
-            <h4>Tools</h4>
-            <div class="tool-pills"><span class="pill">XFLR5</span><span class="pill">Excel</span></div>
-            <h4 style="margin-top:18px;">What I took from it</h4>
-            <p>With few givens and coupled equations, you have to commit to a reasonable first guess, carry it through the whole design, and let the results correct it.</p>
-            <a class="proj-link" href="projects/airliner/">Full write-up and charts →</a>
-          </div>
-        </div>
-      </div>
-    </details>
-
-    <!-- P-05 -->
-    <details class="proj">
-      <summary>
-        <span class="proj-code">P-05</span>
-        <svg class="proj-icon" viewBox="0 0 40 40" fill="none">
-          <rect x="8" y="14" width="24" height="14" rx="1" stroke="#2E76A6" stroke-width="1.6"/>
-          <circle cx="14" cy="21" r="1.4" fill="#2E76A6"/><circle cx="20" cy="21" r="1.4" fill="#2E76A6"/><circle cx="26" cy="21" r="1.4" fill="#2E76A6"/>
-          <path d="M14 28l-3 8M20 28v9M26 28l3 8" stroke="#D9702F" stroke-width="1.4" stroke-linecap="round"/>
-        </svg>
-        <div class="proj-head-text">
-          <p class="proj-title">Water Deluge System</p>
-          <p class="proj-sub">Personal project — modeled on the Starship flame deflector</p>
-        </div>
-        <span class="proj-status status-active">In Test Prep</span>
-        <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </summary>
-      <div class="proj-body">
-        <div class="proj-body-inner">
-          <div>
-            <h4>Overview</h4>
-            <p>A small-scale water deluge system inspired by SpaceX's Starship flame deflector — built to see, at a much smaller scale, how an angled-orifice plate breaks up and redirects flow from a rocket motor.</p>
-            <h4>What I built</h4>
-            <ul>
-              <li>Modeled a stainless-steel deluge plate in Inventor with roughly 100 orifices, angled from 0° to 30°, to shape how the plate redirects flow</li>
-              <li>Sourced a full bill of materials for a first-generation, instrumented test rig (stainless plate, NPT fittings, nitrogen pressure system, solenoid valve)</li>
-              <li>Meshed the flow domain in Ansys Fluent at 1.5M cells, later cut to about 500k, and ran a mesh-quality pass — element quality, orthogonal quality, and skewness — to check the mesh before committing to a full simulation</li>
-            </ul>
-          </div>
-          <div>
-            <h4>Tools</h4>
-            <div class="tool-pills">
-              <span class="pill">Autodesk Inventor</span><span class="pill">Ansys Fluent</span><span class="pill">Stainless Steel Fab</span>
+          <a class="tile" href="projects/forward-flap/">
+            <img src="images/flap-cfd-velocity-contour.png" alt="Velocity contour on the flap surface" loading="lazy">
+          </a>
+          <p class="show-caption">Inventor geometry, Mach 2–2.5 Fluent CFD, and a one-way FSI pressure map into Ansys Static Structural.</p>
+          <p class="tool-line">Fluent · k-ω SST · FSI</p>
+          <div class="show-links"><a href="projects/forward-flap/">Write-up →</a></div>
+          <details class="notes">
+            <summary>Technical notes</summary>
+            <div class="notes-body">
+              <h4>Overview</h4>
+              <p>A self-directed structural/aero study of a Starship forward flap: I modeled the geometry myself, ran CFD on it at high speed, then pushed those aerodynamic loads into a structural model to see how the flap responds.</p>
+              <h4>What I built</h4>
+              <ul>
+                <li>Modeled a Starship forward flap in Inventor from scratch</li>
+                <li>Ran multiphase CFD in Fluent (VOF, k-ω SST turbulence, PISO) at Mach 2–2.5, calculating static and dynamic pressure, velocity, and a pressure-vs-velocity trend across the case</li>
+                <li>Took a Mach 2, 25° angle-of-attack CFD pressure result and mapped it onto an Ansys Static Structural model in a one-way FSI workflow to evaluate structural response</li>
+                <li>Worked through iterative mesh and geometry cleanup in SpaceClaim to get a CFD-ready surface</li>
+              </ul>
+              <h4>Status</h4>
+              <p>Core CFD and one-way FSI pressure-mapping workflow complete, run under an Ansys Student license.</p>
+              <h4>Gallery</h4>
+              <div class="proj-gallery">
+                <a href="images/flap-cad.png" target="_blank"><img src="images/flap-cad.png" alt="CAD model of the Starship forward flap" loading="lazy"></a>
+                <a href="images/flap-cfd-dynamic-pressure.png" target="_blank"><img src="images/flap-cfd-dynamic-pressure.png" alt="CFD pathlines colored by dynamic pressure over the flap" loading="lazy"></a>
+                <a href="images/flap-cfd-velocity-contour.png" target="_blank"><img src="images/flap-cfd-velocity-contour.png" alt="Velocity contour on the flap surface" loading="lazy"></a>
+                <a href="images/flap-fsi-streamline-1.png" target="_blank"><img src="images/flap-fsi-streamline-1.png" alt="FSI structural velocity streamlines, view 1" loading="lazy"></a>
+                <a href="images/flap-fsi-streamline-2.png" target="_blank"><img src="images/flap-fsi-streamline-2.png" alt="FSI structural velocity streamlines, view 2" loading="lazy"></a>
+                <a href="images/flap-pressure-velocity-chart.png" target="_blank"><img src="images/flap-pressure-velocity-chart.png" alt="Pressure versus velocity trend across the CFD case" loading="lazy"></a>
+              </div>
             </div>
-            <h4 style="margin-top:18px;">Status</h4>
-            <p>CAD, BOM, and mesh-quality checks are done. Compute limits held the Fluent run to 0.02 s of flow, too short for substantial results, so the next steps are finishing the piping and tank CAD and running a live test.</p>
-            <a class="proj-link" href="projects/water-deluge/">Full write-up →</a>
+          </details>
+        </article>
+
+        <article class="show-item">
+          <div class="show-head">
+            <h3 class="show-name">Tartarus Liquid Engine</h3>
+            <p class="show-sub">Injector CAD and kerosene fuel modeling</p>
           </div>
-          <div class="proj-gallery-block">
-            <h4>Gallery</h4>
-            <div class="proj-gallery">
-              <a href="images/deluge-plate-cad.png" target="_blank"><img src="images/deluge-plate-cad.png" alt="CAD model of the deluge plate with roughly 100 angled orifices" loading="lazy"></a>
-              <a href="images/deluge-mesh-domain.png" target="_blank"><img src="images/deluge-mesh-domain.png" alt="Fluent volume mesh of the deluge flow domain" loading="lazy"></a>
-              <a href="images/deluge-mesh-quality-1.png" target="_blank"><img src="images/deluge-mesh-quality-1.png" alt="Mesh element-metrics histogram, pass 1" loading="lazy"></a>
-              <a href="images/deluge-mesh-quality-2.png" target="_blank"><img src="images/deluge-mesh-quality-2.png" alt="Mesh element-metrics histogram, pass 2" loading="lazy"></a>
-              <a href="images/deluge-mesh-quality-3.png" target="_blank"><img src="images/deluge-mesh-quality-3.png" alt="Mesh element-metrics histogram, pass 3" loading="lazy"></a>
-              <a href="images/deluge-bom.png" target="_blank"><img src="images/deluge-bom.png" alt="Bill of materials for the water deluge test rig" loading="lazy"></a>
+          <div class="tile tile-mark">
+            <span>Space Hardware Club</span>
+            <strong>LOX /<br>kerosene</strong>
+          </div>
+          <p class="show-caption">Propulsion sub-team work on fuel modeling and preliminary CAD for the Epimetheus injector.</p>
+          <p class="tool-line">Inventor · Propellant thermo</p>
+          <details class="notes">
+            <summary>Technical notes</summary>
+            <div class="notes-body">
+              <h4>Overview</h4>
+              <p>Propulsion work on my club's liquid kerosene engine program, split between modeling fuel behavior and designing the next-generation injector.</p>
+              <h4>What I built</h4>
+              <ul>
+                <li>Researched the enthalpy difference between gaseous and liquid kerosene to model liquid kerosene in software that only natively supports the gaseous phase — used the latent heat of vaporization to approximate the temperature difference, since direct literature on the enthalpy gap was scarce</li>
+                <li>Completed preliminary CAD for the Epimetheus injector, an upgrade over the team's earlier Prometheus engine, learning projected geometry and work-plane techniques to build out orifice and manifold geometry</li>
+              </ul>
+              <h4>Status</h4>
+              <p>Ongoing club project — injector CAD complete, fuel modeling work feeding into the next simulation phase.</p>
             </div>
-          </div>
-        </div>
-      </div>
-    </details>
+          </details>
+        </article>
 
-    <!-- P-06 -->
-    <details class="proj">
-      <summary>
-        <span class="proj-code">P-06</span>
-        <svg class="proj-icon" viewBox="0 0 40 40" fill="none">
-          <path d="M8 24 L20 10 L32 24 L26 24 L26 30 L14 30 L14 24 Z" stroke="#2E76A6" stroke-width="1.6" stroke-linejoin="round"/>
-          <path d="M22 18 L30 16" stroke="#D9702F" stroke-width="1.6" stroke-linecap="round"/>
-        </svg>
-        <div class="proj-head-text">
-          <p class="proj-title">Starship Forward Flap — CFD &amp; FSI Analysis</p>
-          <p class="proj-sub">Personal project — Fluent multiphase CFD into Ansys structural</p>
-        </div>
-        <span class="proj-status status-done">Analysis Complete</span>
-        <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </summary>
-      <div class="proj-body">
-        <div class="proj-body-inner">
-          <div>
-            <h4>Overview</h4>
-            <p>A self-directed structural/aero study of a Starship forward flap: I modeled the geometry myself, ran CFD on it at high speed, then pushed those aerodynamic loads into a structural model to see how the flap responds.</p>
-            <h4>What I built</h4>
-            <ul>
-              <li>Modeled a Starship forward flap in Inventor from scratch</li>
-              <li>Ran multiphase CFD in Fluent (VOF, k-ω SST turbulence, PISO) at Mach 2–2.5, calculating static and dynamic pressure, velocity, and a pressure-vs-velocity trend across the case</li>
-              <li>Took a Mach 2, 25° angle-of-attack CFD pressure result and mapped it onto an Ansys Static Structural model in a one-way FSI workflow to evaluate structural response</li>
-              <li>Worked through iterative mesh and geometry cleanup in SpaceClaim to get a CFD-ready surface</li>
-            </ul>
+        <article class="show-item">
+          <div class="show-head">
+            <h3 class="show-name">Tank &amp; Engine Simulator</h3>
+            <p class="show-sub">Python tank sizing and mock static fire</p>
           </div>
-          <div>
-            <h4>Tools</h4>
-            <div class="tool-pills">
-              <span class="pill">Autodesk Inventor</span><span class="pill">Ansys Fluent</span><span class="pill">SpaceClaim</span><span class="pill">Ansys Static Structural</span>
+          <div class="tile tile-mark">
+            <span>Personal tool</span>
+            <strong>Static fire<br>in Python</strong>
+          </div>
+          <p class="show-caption">A Python tool that sizes propellant tanks and runs a mock static fire for quick propulsion checks.</p>
+          <p class="tool-line">Python</p>
+          <div class="show-links"><a href="https://github.com/Hypnotic008/Tank-and-Engine-Sim" target="_blank" rel="noopener">GitHub →</a></div>
+          <details class="notes">
+            <summary>Technical notes</summary>
+            <div class="notes-body">
+              <h4>Overview</h4>
+              <p>A Python program that roughly sizes propellant tanks and simulates an engine static fire, so I can sanity-check propulsion parameters quickly without building a full model each time.</p>
+              <h4>What I built</h4>
+              <ul>
+                <li>Takes user inputs — thrust, Isp, propellant/fuel type, O/F ratio, and more — and estimates the propellant tank size needed</li>
+                <li>Displays a mock-up of the resulting tank and engine, then runs a simulated "static fire," tracking delta-V and thrust-to-weight ratio as propellant depletes</li>
+              </ul>
+              <p><a class="proj-link" href="https://github.com/Hypnotic008/Tank-and-Engine-Sim" target="_blank" rel="noopener">github.com/Hypnotic008/Tank-and-Engine-Sim →</a></p>
             </div>
-            <h4 style="margin-top:18px;">Status</h4>
-            <p>Core CFD and one-way FSI pressure-mapping workflow complete, run under an Ansys Student license.</p>
-            <a class="proj-link" href="projects/forward-flap/">Full write-up →</a>
+          </details>
+        </article>
+
+        <article class="show-item">
+          <div class="show-head">
+            <h3 class="show-name">Rocketry Two Month</h3>
+            <p class="show-sub">L2 airframe CAD and removable charge well</p>
           </div>
-          <div class="proj-gallery-block">
-            <h4>Gallery</h4>
-            <div class="proj-gallery">
-              <a href="images/flap-cad.png" target="_blank"><img src="images/flap-cad.png" alt="CAD model of the Starship forward flap" loading="lazy"></a>
-              <a href="images/flap-cfd-dynamic-pressure.png" target="_blank"><img src="images/flap-cfd-dynamic-pressure.png" alt="CFD pathlines colored by dynamic pressure over the flap" loading="lazy"></a>
-              <a href="images/flap-cfd-velocity-contour.png" target="_blank"><img src="images/flap-cfd-velocity-contour.png" alt="Velocity contour on the flap surface" loading="lazy"></a>
-              <a href="images/flap-fsi-streamline-1.png" target="_blank"><img src="images/flap-fsi-streamline-1.png" alt="FSI structural velocity streamlines, view 1" loading="lazy"></a>
-              <a href="images/flap-fsi-streamline-2.png" target="_blank"><img src="images/flap-fsi-streamline-2.png" alt="FSI structural velocity streamlines, view 2" loading="lazy"></a>
-              <a href="images/flap-pressure-velocity-chart.png" target="_blank"><img src="images/flap-pressure-velocity-chart.png" alt="Pressure versus velocity trend across the CFD case" loading="lazy"></a>
+          <div class="tile tile-mark">
+            <span>Space Hardware Club</span>
+            <strong>L2 · airbrakes<br>K motor</strong>
+          </div>
+          <p class="show-caption">Mechanical sub-team work on a two-month L2 rocket: coupler bulkhead CAD and a removable charge well.</p>
+          <p class="tool-line">Inventor · Fusion 360</p>
+          <details class="notes">
+            <summary>Technical notes</summary>
+            <div class="notes-body">
+              <h4>Overview</h4>
+              <p>An onboarding sprint to design, build, and launch an L2-class rocket with deployable airbrakes on a K motor — 11 students, two months from initial design to a finished, flight-ready vehicle.</p>
+              <h4>What I built</h4>
+              <ul>
+                <li>Designed the coupler bulkhead in Inventor, then moved it into Fusion for final tweaks and integration with the rest of the airframe</li>
+                <li>Calculated black-powder charge-well dimensions and designed a removable, screw-in charge well so it could be swapped out if a ground test came back off-nominal</li>
+              </ul>
+              <h4>Status</h4>
+              <p>Complete — vehicle designed, manufactured, and launched within the two-month program window.</p>
             </div>
-          </div>
-        </div>
+          </details>
+        </article>
       </div>
-    </details>
-
-    <!-- P-07 -->
-    <details class="proj">
-      <summary>
-        <span class="proj-code">P-07</span>
-        <svg class="proj-icon" viewBox="0 0 40 40" fill="none">
-          <path d="M14 8h12v10l-4 14h-4l-4-14z" stroke="#2E76A6" stroke-width="1.6" stroke-linejoin="round"/>
-          <path d="M17 32 L15 38 M23 32 L25 38" stroke="#D9702F" stroke-width="1.4" stroke-linecap="round"/>
-        </svg>
-        <div class="proj-head-text">
-          <p class="proj-title">Tartarus Liquid Engine — Propulsion Sub-Team</p>
-          <p class="proj-sub">Space Hardware Club — Jan 2026 – Present</p>
-        </div>
-        <span class="proj-status status-active">Active</span>
-        <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </summary>
-      <div class="proj-body">
-        <div class="proj-body-inner">
-          <div>
-            <h4>Overview</h4>
-            <p>Propulsion work on my club's liquid kerosene engine program, split between modeling fuel behavior and designing the next-generation injector.</p>
-            <h4>What I built</h4>
-            <ul>
-              <li>Researched the enthalpy difference between gaseous and liquid kerosene to model liquid kerosene in software that only natively supports the gaseous phase — used the latent heat of vaporization to approximate the temperature difference, since direct literature on the enthalpy gap was scarce</li>
-              <li>Completed preliminary CAD for the Epimetheus injector, an upgrade over the team's earlier Prometheus engine, learning projected geometry and work-plane techniques to build out orifice and manifold geometry</li>
-            </ul>
-          </div>
-          <div>
-            <h4>Tools</h4>
-            <div class="tool-pills">
-              <span class="pill">Autodesk Inventor</span><span class="pill">Propellant Thermo</span>
-            </div>
-            <h4 style="margin-top:18px;">Status</h4>
-            <p>Ongoing club project — injector CAD complete, fuel modeling work feeding into the next simulation phase.</p>
-          </div>
-        </div>
-      </div>
-    </details>
-
-    <!-- P-08 -->
-    <details class="proj">
-      <summary>
-        <span class="proj-code">P-08</span>
-        <svg class="proj-icon" viewBox="0 0 40 40" fill="none">
-          <rect x="10" y="10" width="10" height="20" rx="1" stroke="#2E76A6" stroke-width="1.6"/>
-          <path d="M24 24 L30 10 L30 30 Z" stroke="#D9702F" stroke-width="1.6" stroke-linejoin="round"/>
-        </svg>
-        <div class="proj-head-text">
-          <p class="proj-title">Tank &amp; Engine Simulator</p>
-          <p class="proj-sub">Personal tool — open source on GitHub</p>
-        </div>
-        <span class="proj-status status-done">Shipped</span>
-        <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </summary>
-      <div class="proj-body">
-        <div class="proj-body-inner">
-          <div>
-            <h4>Overview</h4>
-            <p>A Python program that roughly sizes propellant tanks and simulates an engine static fire, so I can sanity-check propulsion parameters quickly without building a full model each time.</p>
-            <h4>What I built</h4>
-            <ul>
-              <li>Takes user inputs — thrust, Isp, propellant/fuel type, O/F ratio, and more — and estimates the propellant tank size needed</li>
-              <li>Displays a mock-up of the resulting tank and engine, then runs a simulated "static fire," tracking delta-V and thrust-to-weight ratio as propellant depletes</li>
-            </ul>
-          </div>
-          <div>
-            <h4>Tools</h4>
-            <div class="tool-pills"><span class="pill">Python</span></div>
-            <h4 style="margin-top:18px;">Link</h4>
-            <a class="proj-link" href="https://github.com/Hypnotic008/Tank-and-Engine-Sim" target="_blank" rel="noopener">github.com/Hypnotic008/Tank-and-Engine-Sim →</a>
-          </div>
-        </div>
-      </div>
-    </details>
-
-    <!-- P-09 -->
-    <details class="proj">
-      <summary>
-        <span class="proj-code">P-09</span>
-        <svg class="proj-icon" viewBox="0 0 40 40" fill="none">
-          <path d="M20 8 L26 26 L20 32 L14 26 Z" stroke="#2E76A6" stroke-width="1.6" stroke-linejoin="round"/>
-          <path d="M17 26 L12 34 M23 26 L28 34" stroke="#D9702F" stroke-width="1.4" stroke-linecap="round"/>
-        </svg>
-        <div class="proj-head-text">
-          <p class="proj-title">Rocketry Two Month — Mechanical Sub-Team</p>
-          <p class="proj-sub">Space Hardware Club — Aug 2025 – Nov 2025</p>
-        </div>
-        <span class="proj-status status-done">Complete</span>
-        <svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </summary>
-      <div class="proj-body">
-        <div class="proj-body-inner">
-          <div>
-            <h4>Overview</h4>
-            <p>An onboarding sprint to design, build, and launch an L2-class rocket with deployable airbrakes on a K motor — 11 students, two months from initial design to a finished, flight-ready vehicle.</p>
-            <h4>What I built</h4>
-            <ul>
-              <li>Designed the coupler bulkhead in Inventor, then moved it into Fusion for final tweaks and integration with the rest of the airframe</li>
-              <li>Calculated black-powder charge-well dimensions and designed a removable, screw-in charge well so it could be swapped out if a ground test came back off-nominal</li>
-            </ul>
-          </div>
-          <div>
-            <h4>Tools</h4>
-            <div class="tool-pills"><span class="pill">Autodesk Inventor</span><span class="pill">Fusion 360</span></div>
-            <h4 style="margin-top:18px;">Status</h4>
-            <p>Complete — vehicle designed, manufactured, and launched within the two-month program window.</p>
-          </div>
-        </div>
-      </div>
-    </details>
-
+    </div>
   </div>
 </section>
 
-<section id="systems">
+<section id="systems" class="block">
   <div class="wrap">
-    <div class="sec-head">
-      <div><div class="sec-tag">03 — CAPABILITIES</div><h2 class="sec-title">Systems &amp; Skills</h2></div>
-    </div>
-    <div class="sys-grid">
-      <div class="sys-card">
-        <h3>CFD &amp; Simulation</h3>
+    <p class="sec-kicker">Capabilities</p>
+    <h2 class="sec-title">Systems &amp; skills</h2>
+    <div class="spec-grid">
+      <div class="spec-col">
+        <h3>Simulation &amp; CFD</h3>
         <ul>
           <li>FUN3D (NASA) — reentry</li>
           <li>Cart3D — inviscid parametric sweeps</li>
@@ -701,26 +416,30 @@
           <li>LAVA (NASA) — in progress, VM-based setup</li>
         </ul>
       </div>
-      <div class="sys-card">
-        <h3>CAD &amp; Structures</h3>
+      <div class="spec-col">
+        <h3>Propulsion &amp; hardware</h3>
         <ul>
           <li>Autodesk Inventor, Fusion 360</li>
           <li>Ansys SpaceClaim — geometry cleanup</li>
           <li>Ansys Static Structural — FSI pressure mapping</li>
+          <li>Liquid kerosene injector CAD</li>
         </ul>
       </div>
-      <div class="sys-card">
-        <h3>Programming</h3>
+      <div class="spec-col">
+        <h3>Software &amp; GPU compute</h3>
         <ul>
           <li>Python — simulation automation, post-processing</li>
           <li>NumPy — data handling and analysis</li>
+          <li>PyTorch / NVIDIA Warp — GPU flow solver</li>
           <li>Claude Code — AI-assisted development</li>
           <li>Git / GitHub — version control</li>
         </ul>
       </div>
-      <div class="sys-card">
-        <h3>Systems &amp; Infra</h3>
+      <div class="spec-col">
+        <h3>Experience &amp; education</h3>
         <ul>
+          <li>CFD Intern, McLaurin Aerospace — FUN3D reentry and AIM-120 aerodynamics</li>
+          <li>University of Alabama in Huntsville — B.S. Aerospace Engineering, junior standing, GPA 3.5</li>
           <li>Linux (Ubuntu) daily-driver environment</li>
           <li>HPC cluster job submission (PBS/qsub)</li>
           <li>Coursework: Diff. Eq., Statics, Aero/Astro fundamentals, Numerical Methods</li>
@@ -730,31 +449,52 @@
   </div>
 </section>
 
-<section id="contact">
+<section id="contact" class="block">
   <div class="wrap">
-    <div class="sec-head">
-      <div><div class="sec-tag">04 — GET IN TOUCH</div><h2 class="sec-title">Contact</h2></div>
-    </div>
+    <p class="sec-kicker">Contact</p>
+    <h2 class="sec-title">Get in touch</h2>
     <div class="contact-row">
-      <a class="contact-card" href="mailto:otto.dalen@gmail.com">
-        <svg class="icon" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M4 7l8 6 8-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-        <div><div class="label">Email</div><div class="value">otto.dalen@gmail.com</div></div>
+      <a class="contact-item" href="mailto:otto.dalen@gmail.com">
+        <span class="label">Email</span>
+        <span class="value">otto.dalen@gmail.com</span>
       </a>
-      <a class="contact-card" href="https://www.linkedin.com/in/dalen-wagga-019489307" target="_blank" rel="noopener">
-        <svg class="icon" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 10v7M8 7.5v.01M12 17v-4.5c0-1.4 1-2.5 2.3-2.5S16.5 11 16.5 12.5V17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-        <div><div class="label">LinkedIn</div><div class="value">dalen-wagga</div></div>
+      <a class="contact-item" href="https://www.linkedin.com/in/dalen-wagga-019489307" target="_blank" rel="noopener">
+        <span class="label">LinkedIn</span>
+        <span class="value">dalen-wagga</span>
       </a>
-      <a class="contact-card" href="https://github.com/Hypnotic008" target="_blank" rel="noopener">
-        <svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M12 3a9 9 0 00-2.85 17.54c.45.08.6-.2.6-.43v-1.6c-2.5.55-3.03-1.2-3.03-1.2-.4-1.03-1-1.3-1-1.3-.83-.57.06-.56.06-.56.9.06 1.38.93 1.38.93.8 1.38 2.1 1 2.6.75.08-.6.32-1 .58-1.22-2-.23-4.1-1-4.1-4.45 0-.98.35-1.78.92-2.4-.1-.23-.4-1.15.1-2.4 0 0 .76-.24 2.5.92a8.6 8.6 0 014.55 0c1.73-1.16 2.5-.92 2.5-.92.5 1.25.2 2.17.1 2.4.57.62.92 1.42.92 2.4 0 3.46-2.1 4.22-4.1 4.44.33.28.62.85.62 1.7v2.5c0 .24.15.52.6.43A9 9 0 0012 3z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
-        <div><div class="label">GitHub</div><div class="value">Hypnotic008</div></div>
+      <a class="contact-item" href="https://github.com/Hypnotic008" target="_blank" rel="noopener">
+        <span class="label">GitHub</span>
+        <span class="value">Hypnotic008</span>
       </a>
     </div>
   </div>
 </section>
 
-<footer>
-  <p>DALEN WAGGA — AEROSPACE ENGINEERING — HUNTSVILLE, AL</p>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>DALEN WAGGA — AEROSPACE ENGINEERING — HUNTSVILLE, AL</p>
+    <p>Photo credits: Falcon 9 CRS-9, SpaceX (CC0 / public domain). Starship Flight 6 from the ISS, NASA/Don Pettit (public domain).</p>
+  </div>
 </footer>
+
+<script>
+  const nav = document.getElementById('site-nav');
+  const onScroll = () => nav.classList.toggle('is-solid', window.scrollY > 24);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const tile = document.getElementById('cfd-tile');
+  const img = document.getElementById('cfd-tile-img');
+  document.querySelectorAll('.switcher button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      img.src = btn.dataset.src;
+      img.alt = btn.dataset.alt;
+      tile.href = btn.dataset.href;
+      tile.classList.toggle('contain', btn.textContent !== 'Reentry');
+      document.querySelectorAll('.switcher button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    });
+  });
+</script>
 
 </body>
 </html>

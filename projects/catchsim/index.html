@@ -10,11 +10,21 @@
 <meta property="og:image" content="assets/images/mission_overview.png">
 <link rel="stylesheet" href="../../assets/css/site.css">
 </head>
-<body>
-<div class="wrap">
+<body class="project-body">
+<header class="site-nav">
+  <div class="nav-inner">
+    <a href="../../" class="brand">Dalen Wagga</a>
+    <nav class="links">
+      <a href="../../#projects">Work</a>
+      <a href="../../#contact">Contact</a>
+    </nav>
+    <a class="nav-cta" href="../../assets/resume/Dalen_Wagga_Resume.pdf">Résumé</a>
+  </div>
+</header>
+<div class="wrap project-page">
   <nav class="topnav"><a class="back" href="../../">&larr; Back to portfolio</a></nav>
 
-  <header>
+  <header class="project-hero">
     <div class="eyebrow">Guidance, Navigation &amp; Control</div>
     <h1>CatchSim: Super Heavy return and tower catch</h1>
     <p class="lede">A 6-DOF, quaternion-based simulation of a Super Heavy V3 booster from hot-stage separation to the chopstick catch. It has closed-loop guidance for every phase, a 100-case Monte Carlo campaign and a 3-D render of the full flight. I set the concept, vehicle data and test profiles, and built it with an AI coding assistant.</p>
@@ -27,8 +37,14 @@
       <a class="btn" href="https://github.com/Hypnotic008/CatchSim" target="_blank" rel="noopener">Source on GitHub</a>
     </div>
   </header>
+  <nav class="section-nav" aria-label="Write-up sections">
+    <a href="#flight">Flight</a>
+    <a href="#engine-out">Engine out</a>
+    <a href="#results">Results</a>
+    <a href="#monte-carlo">Monte Carlo</a>
+  </nav>
 
-  <section>
+  <section id="flight">
     <h2>Full flight, rendered in 3-D</h2>
     <video controls playsinline preload="metadata" poster="assets/images/poster_catch.jpg">
       <source src="assets/videos/catch3d.mp4" type="video/mp4">
@@ -37,7 +53,7 @@
     <p class="caption">Hot staging, boostback, a time-lapsed coast, then the landing burn and catch in real time, followed by replays. Rendered frame by frame with Three.js in headless Chromium.</p>
   </section>
 
-  <section>
+  <section id="engine-out">
     <h2>Catch with an engine out</h2>
     <video controls playsinline preload="metadata" poster="assets/images/poster_engine_out.jpg">
       <source src="assets/videos/catch3d_engine_out.mp4" type="video/mp4">
@@ -46,7 +62,7 @@
     <p class="caption">One of the final three engines shuts down 15 s into the landing burn. The booster finishes on two engines, hovers above the catch point and is caught 0.98 m off center, just inside the 1 m limit.</p>
   </section>
 
-  <section>
+  <section id="results">
     <h2>Results</h2>
     <div class="stats">
       <div class="stat"><b class="ok">101 / 101</b><span>dispersed cases caught (seed 42)</span></div>
@@ -68,7 +84,7 @@
     </figure>
   </section>
 
-  <section>
+  <section id="monte-carlo">
     <h2>Monte Carlo robustness</h2>
     <p class="muted">Each case plans on the nominal models, flies a dispersed truth plant and guides on what it can measure in flight. Dispersions cover separation state, per-engine thrust, Isp, mass, drag, air density, surface winds up to 12 m/s, jet streams up to 60 m/s and wind-forecast error. Engine failures are included too: 26 cases lost at least one engine, and all 26 were caught.</p>
     <figure>

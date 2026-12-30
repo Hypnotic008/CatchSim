@@ -9,20 +9,37 @@
 <meta property="og:image" content="https://hypnotic008.github.io/CatchSim/projects/airliner/assets/images/ld_vs_speed.png">
 <link rel="stylesheet" href="../../assets/css/site.css">
 </head>
-<body>
-<div class="wrap">
+<body class="project-body">
+<header class="site-nav">
+  <div class="nav-inner">
+    <a href="../../" class="brand">Dalen Wagga</a>
+    <nav class="links">
+      <a href="../../#projects">Work</a>
+      <a href="../../#contact">Contact</a>
+    </nav>
+    <a class="nav-cta" href="../../assets/resume/Dalen_Wagga_Resume.pdf">Résumé</a>
+  </div>
+</header>
+<div class="wrap project-page">
   <nav class="topnav"><a class="back" href="../../">&larr; Back to portfolio</a></nav>
-  <header>
+  <header class="project-hero">
     <div class="eyebrow">Aircraft Design · Team project · Fall 2026</div>
     <h1>Narrow-body airliner: wing design</h1>
     <p class="lede">My team designed a narrow-body airliner for a Denver–Huntsville round trip from only a few given parameters. I was the wing aerodynamics engineer.</p>
     <ul class="tags"><li>XFLR5</li><li>Excel</li><li>Airfoil selection</li><li>Drag polar</li><li>Team design</li></ul>
   </header>
-  <section>
+  <nav class="section-nav" aria-label="Write-up sections">
+    <a href="#wing">Wing</a>
+    <a href="#method">Method</a>
+    <a href="#sweep">Sweep</a>
+    <a href="#airfoil">Airfoil</a>
+    <a href="#ld">L/D</a>
+  </nav>
+  <section id="wing">
     <h2>Final wing</h2>
     <div class="stats"><div class="stat"><b>117.5 ft</b><span>wingspan, within the FAA Group III limit</span></div><div class="stat"><b>16°</b><span>quarter-chord sweep</span></div><div class="stat"><b>11.7</b><span>aspect ratio, on 1,177 ft² of wing</span></div><div class="stat"><b>~26</b><span>cruise L/D, wing and fuselage only</span></div></div>
   </section>
-  <section>
+  <section id="method">
     <h2>How we got there</h2>
     <ol class="fixes">
       <li><b>Commit to first guesses.</b> Almost every calculation depends on another one, so we chose wingspan, planform area, cruise speed and altitude from research and judgment.</li>
@@ -30,17 +47,17 @@
       <li><b>Let the results correct the guess.</b> The results showed whether the wing should be longer or shorter, and we cycled through Excel and XFLR5 until the design converged.</li>
     </ol>
   </section>
-  <section>
+  <section id="sweep">
     <h2>Choosing the sweep</h2>
     <p class="muted">More sweep delays the sharp drag rise near the speed of sound, and so does a thinner wing. I used the Korn equation to compare three thicknesses. A 12% thick wing at 16° clears the target with some margin.</p>
     <figure><img src="assets/images/sweep_trade.png" loading="lazy" alt="Drag-divergence Mach number against sweep for three thickness ratios."><figcaption>Drag-divergence Mach number against sweep for three thickness ratios.</figcaption></figure>
   </section>
-  <section>
+  <section id="airfoil">
     <h2>Airfoil</h2>
     <p class="muted">The section is the SC(2)-0412, a 12% thick supercritical airfoil. I ran it in XFLR5 at cruise and low-speed Reynolds numbers to get its lift slope, zero-lift angle and drag.</p>
     <figure><img src="assets/images/airfoil_polars.png" loading="lazy" alt="XFLR5 results. The drag plot stops at 0.03, before the stalled region."><figcaption>XFLR5 results. The drag plot stops at 0.03, before the stalled region.</figcaption></figure>
   </section>
-  <section>
+  <section id="ld">
     <h2>Lift-to-drag</h2>
     <p class="muted">Combining the section data with the wing geometry and fuselage drag gives L/D at each speed. The design cruises a little faster than its best-L/D speed and gives up about 3% for it.</p>
     <figure><img src="assets/images/ld_vs_speed.png" loading="lazy" alt="L/D against airspeed at cruise and holding altitude."><figcaption>L/D against airspeed at cruise and holding altitude.</figcaption></figure>

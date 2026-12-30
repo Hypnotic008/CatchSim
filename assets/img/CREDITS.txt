@@ -1,0 +1,11 @@
+falcon9-crs9.jpg
+  Falcon 9 CRS-9 launch and landing, long exposure
+  Source: https://commons.wikimedia.org/wiki/File:CRS-9_mission_(28348649546).jpg
+  Author: SpaceX
+  License: CC0 1.0 / public domain
+
+starship-ift6-iss.jpg
+  Starship Flight 6 launch plume seen from the International Space Station
+  Source: https://commons.wikimedia.org/wiki/File:Launch_of_SpaceX_Starship_6_rocket_seen_from_the_International_Space_Station_(iss072e220043,_cropped).jpg
+  Author: NASA / Don Pettit
+  License: Public domain (NASA)
