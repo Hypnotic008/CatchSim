@@ -6,7 +6,7 @@
 <title>Dalen Wagga — Aerospace Engineer</title>
 <meta property="og:title" content="Dalen Wagga — Aerospace Engineer">
 <meta property="og:description" content="CFD, propulsion, and structures projects by an aerospace engineering student at UAH.">
-<meta property="og:image" content="https://hypnotic008.github.io/CatchSim/images/rocketcfd-descent.jpg">
+<meta property="og:image" content="https://hypnotic008.github.io/CatchSim/images/rocketcfd-reentry.jpg">
 <meta name="description" content="Dalen Wagga — Aerospace engineering student. CFD, propulsion, and structures work on missile aerodynamics, reentry, Super Heavy, and liquid rocket engines.">
 <style>
   :root{
@@ -177,6 +177,7 @@
   .proj-gallery{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
   .proj-gallery a{ display:block; border:1px solid var(--line); border-radius:6px; overflow:hidden; background:var(--bg); aspect-ratio:4/3; }
   .proj-gallery img{ width:100%; height:100%; object-fit:contain; display:block; }
+  .proj-gallery.pair{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
 
   /* ---------- SYSTEMS / SKILLS ---------- */
   .sys-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
@@ -371,13 +372,9 @@
           </div>
           <div class="proj-gallery-block">
             <h4>Gallery</h4>
-            <div class="proj-gallery">
+            <div class="proj-gallery pair">
               <a href="projects/rocketcfd/#reentry"><img src="images/rocketcfd-reentry.jpg" alt="Super Heavy V3 booster reentry at 15° angle of attack, vorticity in NASA LAVA style" title="Super Heavy V3 booster reentry at 15° angle of attack, vorticity in NASA LAVA style" loading="lazy"></a>
-              <a href="images/rocketcfd-descent.jpg" target="_blank"><img src="images/rocketcfd-descent.jpg" alt="Coarse descent test: shock pattern and vortices on Super Heavy, colored by Mach number" title="Coarse descent test: shock pattern and vortices on Super Heavy, colored by Mach number" loading="lazy"></a>
-              <a href="images/rocketcfd-landing-burn.jpg" target="_blank"><img src="images/rocketcfd-landing-burn.jpg" alt="Coarse landing burn test: exhaust plume temperature" title="Coarse landing burn test: exhaust plume temperature" loading="lazy"></a>
-              <a href="images/rocketcfd-hotstage-geometry.jpg" target="_blank"><img src="images/rocketcfd-hotstage-geometry.jpg" alt="Hot-staging geometry cutaway" title="Hot-staging geometry cutaway" loading="lazy"></a>
-              <a href="images/rocketcfd-cylinder.jpg" target="_blank"><img src="images/rocketcfd-cylinder.jpg" alt="Mach 4 cylinder check: Mach number and pressure" title="Mach 4 cylinder check: Mach number and pressure" loading="lazy"></a>
-              <a href="images/rocketcfd-sod.jpg" target="_blank"><img src="images/rocketcfd-sod.jpg" alt="Sod shock tube check against the exact solution" title="Sod shock tube check against the exact solution" loading="lazy"></a>
+              <a href="projects/rocketcfd/#descent"><img src="images/rocketcfd-schlieren.jpg" alt="Schlieren view of Super Heavy descent: bow shock ahead of the engines and unsteady flow along the hull" title="Schlieren view of Super Heavy descent: bow shock ahead of the engines and unsteady flow along the hull" loading="lazy"></a>
             </div>
           </div>
         </div>
