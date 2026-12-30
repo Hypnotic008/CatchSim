@@ -8,247 +8,32 @@
 <meta property="og:description" content="CFD, propulsion, and structures projects by an aerospace engineering student at UAH.">
 <meta property="og:image" content="https://hypnotic008.github.io/CatchSim/images/rocketcfd-reentry.jpg">
 <meta name="description" content="Dalen Wagga — Aerospace engineering student. CFD, propulsion, and structures work on missile aerodynamics, reentry, Super Heavy, and liquid rocket engines.">
-<style>
-  :root{
-    --bg:#EEF2F6;
-    --bg-grid: rgba(59,86,110,0.08);
-    --panel:#FFFFFF;
-    --panel-edge:#D7E0E8;
-    --ink:#16283D;
-    --ink-soft:#48586A;
-    --ink-faint:#8494A3;
-    --line:#B9C6D4;
-    --cyan:#2E76A6;
-    --cyan-soft:#E4EEF4;
-    --amber:#D9702F;
-    --amber-soft:#FBEADD;
-    --mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Consolas, "Roboto Mono", monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --maxw: 1080px;
-  }
-
-  *{ box-sizing:border-box; }
-  html{ scroll-behavior:smooth; }
-  @media (prefers-reduced-motion: reduce){
-    html{ scroll-behavior:auto; }
-    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
-  }
-
-  body{
-    margin:0;
-    background-color:var(--bg);
-    background-image:
-      repeating-linear-gradient(0deg, var(--bg-grid) 0, var(--bg-grid) 1px, transparent 1px, transparent 32px),
-      repeating-linear-gradient(90deg, var(--bg-grid) 0, var(--bg-grid) 1px, transparent 1px, transparent 32px);
-    color:var(--ink);
-    font-family:var(--sans);
-    line-height:1.55;
-    -webkit-font-smoothing:antialiased;
-  }
-
-  a{ color:var(--cyan); }
-
-  .wrap{ max-width:var(--maxw); margin:0 auto; padding:0 28px; }
-
-  /* ---------- NAV ---------- */
-  header.site-nav{
-    position:sticky; top:0; z-index:50;
-    background:rgba(238,242,246,0.88);
-    backdrop-filter:blur(6px);
-    border-bottom:1px solid var(--line);
-  }
-  .nav-inner{
-    max-width:var(--maxw); margin:0 auto; padding:14px 28px;
-    display:flex; align-items:center; justify-content:space-between; gap:16px;
-  }
-  .brand{
-    font-family:var(--mono); font-weight:700; font-size:14px; letter-spacing:0.08em;
-    color:var(--ink); text-decoration:none; display:flex; align-items:center; gap:8px;
-  }
-  .brand .tag{
-    display:inline-block; padding:2px 6px; border:1px solid var(--ink); border-radius:3px; font-size:11px;
-  }
-  nav.links{ display:flex; gap:22px; }
-  nav.links a{
-    font-family:var(--mono); font-size:12.5px; letter-spacing:0.05em; text-transform:uppercase;
-    color:var(--ink-soft); text-decoration:none; border-bottom:1px solid transparent; padding-bottom:2px;
-    margin-right:22px;
-  }
-  nav.links a:last-child{ margin-right:0; }
-  nav.links a:hover{ color:var(--cyan); border-bottom-color:var(--cyan); }
-
-  /* ---------- HERO ---------- */
-  .hero{ position:relative; overflow:hidden; padding:88px 0 64px; }
-  .hero-inner{ position:relative; z-index:2; max-width:var(--maxw); margin:0 auto; padding:0 28px; }
-  .eyebrow{
-    font-family:var(--mono); font-size:12.5px; letter-spacing:0.14em; color:var(--amber);
-    text-transform:uppercase; margin:0 0 14px;
-  }
-  .eyebrow::before{ content:"// "; color:var(--ink-faint); }
-  h1.name{
-    font-family:var(--mono); font-weight:700; font-size:clamp(38px,7vw,68px);
-    letter-spacing:0.01em; margin:0 0 10px; color:var(--ink);
-  }
-  .role-line{ font-size:19px; color:var(--ink-soft); max-width:620px; margin:0 0 30px; }
-  .role-line strong{ color:var(--ink); }
-
-  .telemetry{
-    display:flex; flex-wrap:wrap; gap:0; border:1px solid var(--line); background:var(--panel);
-    border-radius:6px; overflow:hidden; margin-bottom:34px; max-width:720px;
-  }
-  .telemetry .cell{ padding:12px 18px; border-right:1px solid var(--line); flex:1; min-width:140px; }
-  .telemetry .cell:last-child{ border-right:none; }
-  .telemetry .k{ font-family:var(--mono); font-size:10.5px; letter-spacing:0.08em; color:var(--ink-faint); text-transform:uppercase; }
-  .telemetry .v{ font-family:var(--mono); font-size:14px; color:var(--ink); margin-top:3px; }
-
-  .cta-row{ display:flex; gap:14px; flex-wrap:wrap; }
-  .btn{
-    font-family:var(--mono); font-size:13px; letter-spacing:0.04em; text-decoration:none;
-    padding:12px 20px; border-radius:5px; display:inline-block; border:1px solid var(--ink);
-    transition:transform .15s ease, background .15s ease, color .15s ease;
-  }
-  .btn-solid{ background:var(--ink); color:var(--bg); }
-  .btn-solid:hover{ background:var(--cyan); border-color:var(--cyan); transform:translateY(-1px); color:#fff; }
-  .btn-ghost{ background:transparent; color:var(--ink); }
-  .btn-ghost:hover{ background:var(--panel); transform:translateY(-1px); }
-
-  .hero-flow{ position:absolute; top:0; right:-6%; width:58%; height:100%; z-index:1; opacity:0.9; pointer-events:none; }
-  @media (max-width:820px){ .hero-flow{ display:none; } }
-
-  .streamline{ fill:none; stroke:var(--cyan); stroke-width:1.4; opacity:0.55; stroke-dasharray:6 10; animation:flowmove 5s linear infinite; }
-  .streamline.alt{ stroke:var(--amber); opacity:0.4; animation-duration:6.4s; }
-  @keyframes flowmove{ to{ stroke-dashoffset:-160; } }
-
-  /* ---------- SECTION SHELL ---------- */
-  section{ padding:64px 0; border-top:1px solid var(--line); }
-  .sec-head{ display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:34px; flex-wrap:wrap; }
-  .sec-tag{ font-family:var(--mono); font-size:12px; color:var(--ink-faint); letter-spacing:0.1em; }
-  h2.sec-title{ font-family:var(--mono); font-size:26px; margin:4px 0 0; letter-spacing:0.01em; }
-
-  /* ---------- ABOUT ---------- */
-  .about-grid{ display:grid; grid-template-columns:1.3fr 1fr; gap:40px; }
-  @media (max-width:760px){ .about-grid{ grid-template-columns:1fr; } }
-  .about-grid p{ color:var(--ink-soft); font-size:16px; }
-  .fact-panel{ background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:20px 22px; }
-  .fact-panel h3{ font-family:var(--mono); font-size:12.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-faint); margin:0 0 14px; }
-  .fact-row{ display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px dashed var(--line); font-size:14px; }
-  .fact-row:last-child{ border-bottom:none; }
-  .fact-row .k{ color:var(--ink-soft); }
-  .fact-row .v{ font-family:var(--mono); text-align:right; color:var(--ink); }
-
-  /* ---------- PROJECTS ---------- */
-  .proj{
-    background:var(--panel); border:1px solid var(--line); border-radius:8px; margin-bottom:16px;
-    overflow:hidden;
-  }
-  .proj summary{
-    list-style:none; cursor:pointer; padding:20px 22px; display:flex; align-items:center; gap:18px;
-  }
-  .proj summary::-webkit-details-marker{ display:none; }
-  .proj-code{
-    font-family:var(--mono); font-size:12px; color:var(--cyan); border:1px solid var(--cyan);
-    border-radius:4px; padding:2px 7px; flex-shrink:0;
-  }
-  .proj-icon{ width:40px; height:40px; flex-shrink:0; }
-  .proj-head-text{ flex:1; min-width:0; }
-  .proj-title{ font-size:17px; font-weight:600; color:var(--ink); margin:0; }
-  .proj-sub{ font-size:13.5px; color:var(--ink-soft); margin:3px 0 0; }
-  .proj-status{
-    font-family:var(--mono); font-size:10.5px; letter-spacing:0.06em; text-transform:uppercase;
-    padding:4px 9px; border-radius:20px; white-space:nowrap; flex-shrink:0;
-  }
-  .status-active{ background:var(--amber-soft); color:var(--amber); }
-  .status-done{ background:var(--cyan-soft); color:var(--cyan); }
-  .chev{ width:16px; height:16px; flex-shrink:0; color:var(--ink-faint); transition:transform .2s ease; }
-  .proj[open] .chev{ transform:rotate(180deg); }
-
-  .proj-body{ padding:0 22px 26px 22px; border-top:1px solid var(--line); }
-  .proj-body-inner{ padding-top:20px; display:grid; grid-template-columns:1fr 1fr; gap:26px; }
-  @media (max-width:700px){ .proj-body-inner{ grid-template-columns:1fr; } }
-  .proj-body h4{ font-family:var(--mono); font-size:11.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-faint); margin:0 0 8px; }
-  .proj-body p{ font-size:14.5px; color:var(--ink-soft); margin:0 0 14px; }
-  .proj-body ul{ margin:0 0 14px; padding-left:18px; font-size:14.5px; color:var(--ink-soft); }
-  .proj-body li{ margin-bottom:6px; }
-  .tool-pills{ display:flex; flex-wrap:wrap; gap:6px; }
-  .pill{ font-family:var(--mono); font-size:11px; background:var(--bg); border:1px solid var(--line); border-radius:4px; padding:3px 8px; color:var(--ink-soft); }
-  .proj-link{ font-family:var(--mono); font-size:12.5px; display:inline-block; margin-top:4px; }
-
-  .proj-gallery-block{ grid-column:1/-1; }
-  .proj-gallery{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
-  .proj-gallery a{ display:block; border:1px solid var(--line); border-radius:6px; overflow:hidden; background:var(--bg); aspect-ratio:4/3; }
-  .proj-gallery img{ width:100%; height:100%; object-fit:contain; display:block; }
-  .proj-gallery.trio{ grid-template-columns:repeat(3, minmax(0, 1fr)); }
-  @media (max-width:600px){
-    .proj-gallery.trio{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
-    .proj-gallery.trio a:last-child{ grid-column:1 / -1; width:calc((100% - 10px) / 2); justify-self:center; }
-  }
-
-  /* ---------- SYSTEMS / SKILLS ---------- */
-  .sys-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
-  @media (max-width:700px){ .sys-grid{ grid-template-columns:1fr; } }
-  .sys-card{ background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:20px 22px; }
-  .sys-card h3{ font-family:var(--mono); font-size:13px; letter-spacing:0.05em; color:var(--cyan); margin:0 0 12px; text-transform:uppercase; }
-  .sys-card ul{ margin:0; padding:0; list-style:none; }
-  .sys-card li{ font-size:14.5px; color:var(--ink-soft); padding:6px 0; border-bottom:1px dashed var(--line); }
-  .sys-card li:last-child{ border-bottom:none; }
-
-  /* ---------- CONTACT ---------- */
-  .contact-row{ display:flex; gap:14px; flex-wrap:wrap; }
-  .contact-card{
-    flex:1; min-width:200px; background:var(--panel); border:1px solid var(--line); border-radius:8px;
-    padding:20px; display:flex; align-items:center; gap:14px; text-decoration:none; color:var(--ink);
-    transition:transform .15s ease, border-color .15s ease;
-  }
-  .contact-card:hover{ transform:translateY(-2px); border-color:var(--cyan); }
-  .contact-card .icon{ width:22px; height:22px; color:var(--cyan); flex-shrink:0; }
-  .contact-card .label{ font-family:var(--mono); font-size:11px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.06em; }
-  .contact-card .value{ font-size:14.5px; margin-top:2px; word-break:break-word; }
-
-  footer{ padding:34px 0 50px; text-align:center; }
-  footer p{ font-family:var(--mono); font-size:11.5px; color:var(--ink-faint); }
-
-  @media (max-width:600px){
-    .nav-inner{ flex-wrap:wrap; gap:8px; }
-    nav.links{ gap:0; }
-    nav.links a{ margin-right:14px; }
-    .proj summary{ flex-wrap:wrap; gap:10px 12px; }
-    .proj-icon{ display:none; }
-    .proj-head-text{ flex-basis:100%; order:2; }
-    .chev{ margin-left:auto; }
-  }
-
-  :focus-visible{ outline:2px solid var(--amber); outline-offset:2px; }
-</style>
+<link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
 
+<a class="skip-link" href="#about">Skip to content</a>
+
 <header class="site-nav">
   <div class="nav-inner">
-    <a href="#top" class="brand"><span class="tag">DW</span> DALEN WAGGA</a>
+    <a href="#top" class="brand"><span class="tag">DW</span> Dalen Wagga</a>
     <nav class="links">
       <a href="#about">Overview</a>
       <a href="#projects">Projects</a>
       <a href="#systems">Systems</a>
       <a href="#contact">Contact</a>
+      <a class="nav-cta" href="assets/resume/Dalen_Wagga_Resume.pdf">Résumé</a>
     </nav>
   </div>
 </header>
 
 <div id="top" class="hero">
-  <svg class="hero-flow" viewBox="0 0 500 600" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-    <path class="streamline" d="M -20 120 C 150 100, 250 140, 520 90" />
-    <path class="streamline alt" d="M -20 200 C 150 190, 260 230, 520 190" />
-    <path class="streamline" d="M -20 280 C 160 260, 240 300, 520 280" />
-    <path class="streamline alt" d="M -20 360 C 150 380, 260 340, 520 370" />
-    <path class="streamline" d="M -20 440 C 160 430, 250 470, 520 460" />
-    <path d="M 210 190 L 340 230 L 340 340 L 250 430 L 210 430 L 210 340 L 170 230 Z" fill="none" stroke="#16283D" stroke-width="1.6" opacity="0.55"/>
-    <line x1="170" y1="470" x2="380" y2="470" stroke="#8494A3" stroke-width="1" opacity="0.6"/>
-    <line x1="170" y1="465" x2="170" y2="475" stroke="#8494A3" stroke-width="1" opacity="0.6"/>
-    <line x1="380" y1="465" x2="380" y2="475" stroke="#8494A3" stroke-width="1" opacity="0.6"/>
-  </svg>
+  <div class="hero-media" aria-hidden="true">
+    <img src="assets/img/falcon9-crs9.jpg" alt="">
+  </div>
   <div class="hero-inner">
     <p class="eyebrow">Aerospace Engineering — CFD / Propulsion / Structures</p>
-    <h1 class="name">DALEN WAGGA</h1>
+    <h1 class="name">Dalen Wagga</h1>
     <p class="role-line">I model, simulate, and build the hardware that gets vehicles through the air — from <strong>missile aerodynamics</strong> and reentry CFD at my internship to a <strong>GPU flow solver</strong> and a <strong>Super Heavy catch simulation</strong> of my own.</p>
 
     <div class="telemetry">
@@ -263,16 +48,17 @@
       <a href="assets/resume/Dalen_Wagga_Resume.pdf" class="btn btn-ghost">Download Résumé</a>
       <a href="#contact" class="btn btn-ghost">Contact</a>
     </div>
+    <p class="hero-credit">Falcon 9 CRS-9 launch and landing · SpaceX · public domain</p>
   </div>
 </div>
 
-<section id="about">
+<section id="about" class="block">
   <div class="wrap">
     <div class="sec-head">
       <div><div class="sec-tag">01 — OVERVIEW</div><h2 class="sec-title">About</h2></div>
     </div>
     <div class="about-grid">
-      <div>
+      <div class="about-copy">
         <p>I'm an aerospace engineering student with junior standing by credits at the University of Alabama in Huntsville, currently interning as a CFD engineer at McLaurin Aerospace, where I work on reentry CFD in NASA's FUN3D and helped build an aerodynamic database for the AIM-120 missile.</p>
         <p>Outside of work, I run my own projects: a GPU flow solver for Super Heavy aerodynamics, a simulation of the booster's return and tower catch, a water deluge system modeled on SpaceX's Starship flame deflector, a CFD/FSI study of the Starship forward flap, and propulsion work with my school's rocketry club, where I'm helping develop a liquid kerosene engine. I like projects that force me to go from CAD, to simulation, to something I can actually test.</p>
         <p>I'm looking for a spring/summer 2027 internship where I can keep working at that intersection of CFD, propulsion, and hardware — companies like SpaceX and Blue Origin are at the top of my list.</p>
@@ -289,21 +75,29 @@
         <div class="fact-row"><span class="k">GitHub</span><span class="v">Hypnotic008</span></div>
       </div>
     </div>
+    <figure class="accent-banner">
+      <img src="assets/img/starship-ift6-iss.jpg" alt="Starship Flight 6 launch plume seen from the International Space Station over the Gulf Coast">
+      <figcaption>
+        <strong>Starship and Super Heavy, seen from orbit</strong>
+        The launch plume from Flight 6, photographed from the International Space Station. A small visual cue for the vehicles behind several of the projects below.
+        <span class="credit">NASA / Don Pettit · public domain</span>
+      </figcaption>
+    </figure>
   </div>
 </section>
 
-<section id="projects">
+<section id="projects" class="block">
   <div class="wrap">
     <div class="sec-head">
       <div><div class="sec-tag">02 — PROJECT LOG</div><h2 class="sec-title">Projects</h2></div>
-      <div class="sec-tag">Click a project to expand</div>
+      <div class="sec-tag">Select a project to expand</div>
     </div>
 
     <!-- P-01 -->
     <details class="proj">
       <summary>
         <span class="proj-code">P-01</span>
-        <svg class="proj-icon" viewBox="0 0 40 40" fill="none"><path d="M6 20h9l3-8 4 16 3-8h9" stroke="#2E76A6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="proj-icon" viewBox="0 0 40 40" fill="none"><path d="M6 20h9l3-8 4 16 3-8h9" stroke="#1d527c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <div class="proj-head-text">
           <p class="proj-title">CFD Internship — McLaurin Aerospace</p>
           <p class="proj-sub">Reentry CFD in NASA FUN3D, AIM-120 aerodynamic database — May 2026 – Present</p>
@@ -342,7 +136,7 @@
     <details class="proj">
       <summary>
         <span class="proj-code">P-02</span>
-        <svg class="proj-icon" viewBox="0 0 40 40" fill="none"><path d="M6 12c8-4 12 4 28 0M6 20c5-2 7-1 9 0M25 20c3 1 5 1 9 0M6 28c8 4 12-4 28 0" stroke="#2E76A6" stroke-width="1.6" stroke-linecap="round"/><circle cx="20" cy="20" r="4" stroke="#D9702F" stroke-width="1.6"/></svg>
+        <img class="proj-thumb" src="images/rocketcfd-reentry.jpg" alt="" loading="lazy">
         <div class="proj-head-text">
           <p class="proj-title">rocketcfd — Compressible CFD Solver</p>
           <p class="proj-sub">Personal project — GPU flow solver, open source on GitHub</p>
@@ -390,7 +184,7 @@
     <details class="proj">
       <summary>
         <span class="proj-code">P-03</span>
-        <svg class="proj-icon" viewBox="0 0 40 40" fill="none"><path d="M17 8h6v20h-6z" stroke="#2E76A6" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 14h9M25 14h9M6 10v26M34 10v26" stroke="#D9702F" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <img class="proj-thumb" src="images/catchsim-mission.jpg" alt="" loading="lazy">
         <div class="proj-head-text">
           <p class="proj-title">CatchSim — Super Heavy Return and Tower Catch</p>
           <p class="proj-sub">Personal project — 6-DOF quaternion simulation, open source on GitHub</p>
@@ -435,7 +229,7 @@
     <details class="proj">
       <summary>
         <span class="proj-code">P-04</span>
-        <svg class="proj-icon" viewBox="0 0 40 40" fill="none"><path d="M20 5c1.600 0 2.400 2 2.400 5v5l12 8v3l-12-4v7l4 3v2.500L20 33l-6.400 1.500V32l4-3v-7l-12 4v-3l12-8v-5c0-3 .8-5 2.400-5z" stroke="#2E76A6" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <svg class="proj-icon" viewBox="0 0 40 40" fill="none"><path d="M20 5c1.600 0 2.400 2 2.400 5v5l12 8v3l-12-4v7l4 3v2.500L20 33l-6.400 1.500V32l4-3v-7l-12 4v-3l12-8v-5c0-3 .8-5 2.400-5z" stroke="#1d527c" stroke-width="1.6" stroke-linejoin="round"/></svg>
         <div class="proj-head-text">
           <p class="proj-title">Narrow-Body Airliner Design — Aero/Astro Final Project</p>
           <p class="proj-sub">Team project — Wing Aerodynamics Engineer, Fall 2026</p>
@@ -470,11 +264,7 @@
     <details class="proj">
       <summary>
         <span class="proj-code">P-05</span>
-        <svg class="proj-icon" viewBox="0 0 40 40" fill="none">
-          <rect x="8" y="14" width="24" height="14" rx="1" stroke="#2E76A6" stroke-width="1.6"/>
-          <circle cx="14" cy="21" r="1.4" fill="#2E76A6"/><circle cx="20" cy="21" r="1.4" fill="#2E76A6"/><circle cx="26" cy="21" r="1.4" fill="#2E76A6"/>
-          <path d="M14 28l-3 8M20 28v9M26 28l3 8" stroke="#D9702F" stroke-width="1.4" stroke-linecap="round"/>
-        </svg>
+        <img class="proj-thumb" src="images/deluge-plate-cad.png" alt="" loading="lazy">
         <div class="proj-head-text">
           <p class="proj-title">Water Deluge System</p>
           <p class="proj-sub">Personal project — modeled on the Starship flame deflector</p>
@@ -522,10 +312,7 @@
     <details class="proj">
       <summary>
         <span class="proj-code">P-06</span>
-        <svg class="proj-icon" viewBox="0 0 40 40" fill="none">
-          <path d="M8 24 L20 10 L32 24 L26 24 L26 30 L14 30 L14 24 Z" stroke="#2E76A6" stroke-width="1.6" stroke-linejoin="round"/>
-          <path d="M22 18 L30 16" stroke="#D9702F" stroke-width="1.6" stroke-linecap="round"/>
-        </svg>
+        <img class="proj-thumb" src="images/flap-cad.png" alt="" loading="lazy">
         <div class="proj-head-text">
           <p class="proj-title">Starship Forward Flap — CFD &amp; FSI Analysis</p>
           <p class="proj-sub">Personal project — Fluent multiphase CFD into Ansys structural</p>
@@ -575,8 +362,8 @@
       <summary>
         <span class="proj-code">P-07</span>
         <svg class="proj-icon" viewBox="0 0 40 40" fill="none">
-          <path d="M14 8h12v10l-4 14h-4l-4-14z" stroke="#2E76A6" stroke-width="1.6" stroke-linejoin="round"/>
-          <path d="M17 32 L15 38 M23 32 L25 38" stroke="#D9702F" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M14 8h12v10l-4 14h-4l-4-14z" stroke="#1d527c" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M17 32 L15 38 M23 32 L25 38" stroke="#c45c26" stroke-width="1.4" stroke-linecap="round"/>
         </svg>
         <div class="proj-head-text">
           <p class="proj-title">Tartarus Liquid Engine — Propulsion Sub-Team</p>
@@ -613,8 +400,8 @@
       <summary>
         <span class="proj-code">P-08</span>
         <svg class="proj-icon" viewBox="0 0 40 40" fill="none">
-          <rect x="10" y="10" width="10" height="20" rx="1" stroke="#2E76A6" stroke-width="1.6"/>
-          <path d="M24 24 L30 10 L30 30 Z" stroke="#D9702F" stroke-width="1.6" stroke-linejoin="round"/>
+          <rect x="10" y="10" width="10" height="20" rx="1" stroke="#1d527c" stroke-width="1.6"/>
+          <path d="M24 24 L30 10 L30 30 Z" stroke="#c45c26" stroke-width="1.6" stroke-linejoin="round"/>
         </svg>
         <div class="proj-head-text">
           <p class="proj-title">Tank &amp; Engine Simulator</p>
@@ -649,8 +436,8 @@
       <summary>
         <span class="proj-code">P-09</span>
         <svg class="proj-icon" viewBox="0 0 40 40" fill="none">
-          <path d="M20 8 L26 26 L20 32 L14 26 Z" stroke="#2E76A6" stroke-width="1.6" stroke-linejoin="round"/>
-          <path d="M17 26 L12 34 M23 26 L28 34" stroke="#D9702F" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M20 8 L26 26 L20 32 L14 26 Z" stroke="#1d527c" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M17 26 L12 34 M23 26 L28 34" stroke="#c45c26" stroke-width="1.4" stroke-linecap="round"/>
         </svg>
         <div class="proj-head-text">
           <p class="proj-title">Rocketry Two Month — Mechanical Sub-Team</p>
@@ -683,7 +470,7 @@
   </div>
 </section>
 
-<section id="systems">
+<section id="systems" class="block">
   <div class="wrap">
     <div class="sec-head">
       <div><div class="sec-tag">03 — CAPABILITIES</div><h2 class="sec-title">Systems &amp; Skills</h2></div>
@@ -730,7 +517,7 @@
   </div>
 </section>
 
-<section id="contact">
+<section id="contact" class="block">
   <div class="wrap">
     <div class="sec-head">
       <div><div class="sec-tag">04 — GET IN TOUCH</div><h2 class="sec-title">Contact</h2></div>
@@ -752,8 +539,11 @@
   </div>
 </section>
 
-<footer>
-  <p>DALEN WAGGA — AEROSPACE ENGINEERING — HUNTSVILLE, AL</p>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>DALEN WAGGA — AEROSPACE ENGINEERING — HUNTSVILLE, AL</p>
+    <p class="credits">Photo credits: Falcon 9 CRS-9, SpaceX (CC0 / public domain). Starship Flight 6 from the ISS, NASA/Don Pettit (public domain).</p>
+  </div>
 </footer>
 
 </body>
