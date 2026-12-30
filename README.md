@@ -5,7 +5,7 @@ https://hypnotic008.github.io/CatchSim/. Pushing a commit here updates the site.
 
 - `index.html`: home page
 - `assets/css/site.css`: shared styles for the home page and write-ups
-- `assets/fonts/`: self-hosted Inter, Space Grotesk, and IBM Plex Mono
+- `assets/fonts/`: self-hosted Inter, Space Grotesk, and JetBrains Mono
 - `assets/img/`: public-domain aerospace photos used as restrained visual accents
 - `images/`: home page pictures
 - `assets/resume/Dalen_Wagga_Resume.pdf`: the résumé behind the download button

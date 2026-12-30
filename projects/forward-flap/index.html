@@ -31,8 +31,14 @@
       <li>Autodesk Inventor</li><li>Ansys Fluent</li><li>k-ω SST</li><li>CFD-Post</li><li>Static Structural</li><li>One-way FSI</li>
     </ul>
   </header>
+  <nav class="section-nav" aria-label="Write-up sections">
+    <a href="#results">Results</a>
+    <a href="#geometry">Geometry</a>
+    <a href="#flow">Flow field</a>
+    <a href="#pressure">Pressure</a>
+  </nav>
 
-  <section>
+  <section id="results">
     <div class="stats">
       <div class="stat"><b>~1,520 m/s</b><span>peak velocity, at the leading edge</span></div>
       <div class="stat"><b>~1.4 MPa</b><span>peak dynamic pressure</span></div>
@@ -40,7 +46,7 @@
     </div>
   </section>
 
-  <section>
+  <section id="geometry">
     <h2>Geometry</h2>
     <figure>
       <img src="assets/images/flap-cad.png" width="1003" height="809" alt="Forward flap CAD model in Inventor" style="max-width:640px">
@@ -48,7 +54,7 @@
     </figure>
   </section>
 
-  <section>
+  <section id="flow">
     <h2>Flow field</h2>
     <p class="muted">Post-processed in CFD-Post with velocity contours, surface streamlines and pathlines. The results show strong acceleration at the leading edge and separated flow over the flap's upper surface.</p>
     <figure>
@@ -67,7 +73,7 @@
     </div>
   </section>
 
-  <section>
+  <section id="pressure">
     <h2>Pressure vs. velocity</h2>
     <figure>
       <img src="assets/images/pressure-vs-velocity.png" width="1234" height="876" loading="lazy" alt="Scatter of pressure against velocity across the flow field">
