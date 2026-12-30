@@ -470,7 +470,8 @@ h2.sec-title {
 .show-links a:hover { border-color: #fff; }
 .switcher {
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 10px 14px;
   margin-top: 10px;
 }
 .switcher button {
@@ -483,6 +484,7 @@ h2.sec-title {
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  white-space: nowrap;
   cursor: pointer;
 }
 .switcher button[aria-pressed="true"],
@@ -654,10 +656,38 @@ h2.sec-title {
 
 video {
   width: 100%;
+  height: auto;
   display: block;
   border-radius: var(--tile);
   background: #000;
 }
+.project-page video + .caption,
+.project-page .caption + video,
+.project-page .stats + .caption,
+.project-page .caption + .stats {
+  margin-top: 18px;
+}
+.project-page .caption + video,
+.project-page .video-grid + .stats {
+  margin-top: 28px;
+}
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  margin: 22px 0 0;
+}
+.video-grid figure { margin: 0; }
+.video-grid video {
+  aspect-ratio: 1280 / 960;
+  object-fit: contain;
+  background: #000;
+}
+.stats-hotstage {
+  margin-top: 28px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.stats-hotstage .stat b { font-size: clamp(22px, 2.1vw, 28px); }
 .video-portrait { display: flex; justify-content: center; }
 video.portrait {
   width: min(100%, 480px);
@@ -734,6 +764,8 @@ ol.fixes b, ul.points b { color: var(--ink); font-weight: 400; }
   }
   .about-grid, .showcase, .contact-row, .facts-strip { grid-template-columns: 1fr 1fr; }
   .spec-grid { grid-template-columns: 1fr 1fr; }
+  .video-grid { grid-template-columns: 1fr; }
+  .stats-hotstage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero { min-height: 88vh; }
   .about-photo img { height: 240px; }
 }
